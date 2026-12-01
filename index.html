@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Electricidad Control — Hospital</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ElecControl">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+  :root {
+    --bg-main: #0b0e14;
+    --bg-card: #131824;
+    --bg-elevated: #1b2232;
+    --bg-input: #0f131d;
+    --border: #2a3449;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #a855f7;
+    --accent-soft: rgba(168, 85, 247, 0.16);
+    --accent-text: #ffffff;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 12px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Temas por módulo */
+  body.theme-ascensores {
+    --accent: #a855f7;
+    --accent-soft: rgba(168, 85, 247, 0.18);
+    --accent-text: #ffffff;
+  }
+  body.theme-generadores {
+    --accent: #eab308;
+    --accent-soft: rgba(234, 179, 8, 0.18);
+    --accent-text: #0f172a;
+  }
+  body.theme-transferencias {
+    --accent: #f97316;
+    --accent-soft: rgba(249, 115, 22, 0.18);
+    --accent-text: #ffffff;
+  }
+  body.theme-ups {
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --accent-text: #ffffff;
+  }
+  body.theme-tableros {
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.18);
+    --accent-text: #06281e;
+  }
+  body.theme-tableros.light-mode {
+    --bg-main: #f0fdf4;
+    --bg-card: #ffffff;
+    --bg-elevated: #dcfce7;
+    --bg-input: #f8fafc;
+    --border: #bbf7d0;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --accent: #059669;
+    --accent-soft: rgba(5, 150, 105, 0.15);
+    --accent-text: #ffffff;
+    --shadow: 0 6px 20px rgba(5, 150, 105, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 95px;
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  /* Header Superior */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .live-clock {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Navegación de Módulos (Botones más grandes) */
+  .module-nav {
+    display: flex;
+    gap: 8px;
+    background: var(--bg-card);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .nav-btn {
+    flex: 1;
+    min-width: 135px;
+    padding: 15px 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--accent-soft);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn .dot-alert {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: pulseRed 1.2s infinite;
+  }
+
+  @media (max-width: 768px) {
+    .module-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 8px 6px;
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
+    }
+    .nav-btn {
+      min-width: 0;
+      flex-direction: column;
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      gap: 4px;
+    }
+  }
+
+  @keyframes pulseRed {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); }
+    70% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+
+  @keyframes blinkLed {
+    0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(249, 115, 22, 0.65); }
+    50% { opacity: 0.45; box-shadow: 0 0 2px rgba(249, 115, 22, 0.15); }
+  }
+
+  .blink-box {
+    animation: blinkLed 1.2s infinite ease-in-out;
+    border-color: var(--accent) !important;
+  }
+
+  .blink-red {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: pulseRed 1.1s infinite;
+  }
+
+  .dot-green {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .dot-gray {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+
+  /* Contenedor Principal */
+  .container {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 18px 14px;
+  }
+
+  .module-section {
+    display: none;
+  }
+  .module-section.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Componentes Reutilizables */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .sub-tab {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .sub-tab.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .sub-tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+  label.field-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  input:disabled, select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .btn-secondary {
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    border-color: var(--border);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .btn-ok {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+  .badge-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .badge-accent { background: var(--accent-soft); color: var(--accent); }
+
+  .accordion-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .accordion-header {
+    padding: 14px 16px;
+    background: var(--bg-elevated);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .accordion-body {
+    padding: 16px;
+    display: none;
+  }
+
+  .accordion-item.open .accordion-body {
+    display: block;
+  }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .pill-btn.active-ok {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+
+  .pill-btn.active-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .chip-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    cursor: pointer;
+    font-size: 0.82rem;
+    user-select: none;
+  }
+  .chip-check input { width: auto; accent-color: var(--accent); }
+
+  .operarios-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 14px;
+  }
+
+  .operarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .op-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .op-item input { width: auto; accent-color: var(--accent); }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--bg-elevated);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .alert-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--danger);
+    color: #fca5a5;
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .note-banner {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--warn);
+    color: #fbbf24;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    z-index: 250;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .custom-rem-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .custom-rem-card.disabled-rem {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="theme-ascensores">
+
+<header class="top-bar">
+  <div class="brand">
+    <div class="brand-badge">⚡</div>
+    <div>
+      <h1>Electricidad Control</h1>
+      <small id="currentModuleSubtitle">Módulo 1: Ascensores (16 Unidades)</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-primary btn-sm" onclick="openReminderManager(null)">🔔 Recordatorios (Clave)</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportAllCSV()" title="Exportar historial a CSV">📥 CSV</button>
+    <div class="live-clock" id="liveClock">--/--/---- --:--:--</div>
+  </div>
+</header>
+
+<nav class="module-nav">
+  <button class="nav-btn active" data-mod="ascensores" onclick="switchModule('ascensores')">
+    🛗 <span>1. Ascensores</span>
+  </button>
+  <button class="nav-btn" data-mod="generadores" onclick="switchModule('generadores')">
+    🔋 <span>2. Generadores</span> <span id="navDotGen" class="dot-alert hidden"></span>
+  </button>
+  <button class="nav-btn" data-mod="transferencias" onclick="switchModule('transferencias')">
+    🔀 <span>3. Transferencias</span>
+  </button>
+  <button class="nav-btn" data-mod="ups" onclick="switchModule('ups')">
+    🔌 <span>4. UPS Edif. B</span> <span id="navDotUps" class="dot-alert hidden"></span>
+  </button>
+  <button class="nav-btn" data-mod="tableros" onclick="switchModule('tableros')">
+    🏥 <span>5. Tableros TH</span> <span id="navDotTh" class="dot-alert hidden"></span>
+  </button>
+</nav>
+
+<main class="container">
+
+  <section id="mod-ascensores" class="module-section active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛗 Control de Ascensores (#01 a #16)</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openReminderManager('Ascensores')">🔔 Recordatorios Ascensores</button>
+          <div id="ascLockStatus" class="badge badge-accent">Modo libre — Seleccione tipo de ronda</div>
+        </div>
+      </div>
+
+      <div id="customRemBanner_Ascensores" class="hidden"></div>
+
+      <div class="sub-tabs">
+        <button id="btnAscSimple" class="sub-tab active" onclick="setAscMode('simple')">⚡ Control Simple (Ronda Rápida)</button>
+        <button id="btnAscCompleto" class="sub-tab" onclick="setAscMode('completo')">🔍 Control Completo (Auditoría)</button>
+        <button id="btnAscHistorial" class="sub-tab" onclick="setAscMode('historial')">📋 Historial</button>
+      </div>
+
+      <div id="ascActiveBanner" class="alert-banner hidden">
+        <span>🔒 <strong>Inspección en curso:</strong> El modo contrario está bloqueado hasta enviar o cancelar la ronda.</span>
+        <button class="btn btn-danger btn-sm" onclick="cancelAscRonda()">✖ Cancelar Ronda</button>
+      </div>
+
+      <div id="ascSimpleView">
+        <div class="grid-2" style="margin-bottom:14px; background:var(--bg-elevated); padding:12px; border-radius:10px; border:1px solid var(--border);">
+          <div>
+            <label class="field-label">Fecha de Ronda</label>
+            <input type="date" id="ascSimpleFecha">
+          </div>
+          <div>
+            <label class="field-label">Hora de Ronda</label>
+            <input type="time" id="ascSimpleHora">
+          </div>
+        </div>
+
+        <div id="ascSimpleList" class="grid-2"></div>
+
+        <div class="card" style="margin-top:16px; background:var(--bg-elevated);">
+          <label class="field-label">Observaciones Generales de la Ronda</label>
+          <textarea id="ascSimpleObs" rows="2" placeholder="Novedades de cabina, puertas o llamadas técnicas..."></textarea>
+          <div id="opContainerAscSimple"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="submitAscSimple()">📤 Final - Enviado de registro</button>
+            <button class="btn btn-secondary" onclick="cancelAscRonda()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ascCompletoView" class="hidden">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Seleccionar Unidad a Auditar</label>
+            <select id="ascCompSelect" onchange="renderAscCompletoUnit()"></select>
+          </div>
+          <div>
+            <label class="field-label">Progreso de Auditoría</label>
+            <div id="ascCompProgress" style="padding:10px; background:var(--bg-elevated); border-radius:8px; font-size:0.85rem;">
+              0 / 16 unidades auditadas en esta sesión
+            </div>
+          </div>
+        </div>
+
+        <div id="ascCompForm" class="card" style="background:var(--bg-elevated);"></div>
+
+        <div class="card" style="background:var(--bg-elevated);">
+          <label class="field-label">Observaciones Finales de Auditoría</label>
+          <textarea id="ascCompObs" rows="2" placeholder="Observaciones técnicas de auditoría..."></textarea>
+          <div id="opContainerAscComp"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="submitAscCompleto()">📤 Final - Enviado de registro</button>
+            <button class="btn btn-secondary" onclick="cancelAscRonda()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ascHistorialView" class="hidden">
+        <div class="table-wrap" id="ascHistTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mod-generadores" class="module-section">
+    <div class="sub-tabs">
+      <button id="tabGenNuevo" class="sub-tab active" onclick="switchGenTab('nuevo')">📝 Nuevo Registro</button>
+      <button id="tabGenHist" class="sub-tab" onclick="switchGenTab('historial')">📜 Historial</button>
+      <button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="openReminderManager('Generadores')">🔔 Recordatorios Generadores</button>
+    </div>
+
+    <div id="customRemBanner_Generadores" class="hidden"></div>
+
+    <div id="genNuevoView">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⏰ Recordatorio Diario — Control Rutinario</div>
+          <span id="genScheduleBadge" class="badge badge-accent">Lun–Vie: 07:30, 14:30, 21:30 | Sáb–Dom: 08:00, 19:00</span>
+        </div>
+        <div id="genReminderGrid" class="grid-3"></div>
+      </div>
+
+      <div class="grid-3" id="genCardsGrid"></div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-header">
+          <div class="card-title">⚙️ Carga de Parámetros — <span id="genSelectedTitle">G#1 (Perkins 1505 kVA)</span></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="field-label">Función Técnica</label>
+          <select id="genSelectFuncion" onchange="toggleGenFormFlow()">
+            <option value="rutinario">Control Rutinario (Punto 2)</option>
+            <option value="prueba">Prueba Programada / Corte de Red (Punto 1)</option>
+          </select>
+        </div>
+
+        <div id="genFlowRutinario">
+          <div class="grid-3">
+            <div><label class="field-label">Fecha</label><input type="date" id="genRutFecha"></div>
+            <div><label class="field-label">Hora</label><input type="time" id="genRutHora"></div>
+            <div>
+              <label class="field-label">Estado del Selector</label>
+              <select id="genRutSelector">
+                <option value="Automático">Automático</option>
+                <option value="Run">Run</option>
+                <option value="Stop">Stop</option>
+              </select>
+            </div>
+            <div><label class="field-label">Voltaje Batería (V)</label><input type="number" step="0.1" id="genRutBat" placeholder="Ej: 26.8"></div>
+            <div><label class="field-label">Temperatura Motor (°C)</label><input type="number" step="0.1" id="genRutTemp" placeholder="Ej: 42"></div>
+            <div><label class="field-label">Nivel Combustible (%)</label><input type="number" id="genRutComb" placeholder="Ej: 85"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label class="field-label">Observaciones</label>
+            <textarea id="genRutObs" rows="2" placeholder="Precalentador, pérdidas, estado general..."></textarea>
+          </div>
+        </div>
+
+        <div id="genFlowPrueba" class="hidden">
+          <h4 style="color:var(--accent); margin-bottom:8px; font-size:0.9rem;">Datos Generales</h4>
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div><label class="field-label">Fecha</label><input type="date" id="genPrFecha"></div>
+            <div><label class="field-label">Hora Inicio</label><input type="time" id="genPrInicio"></div>
+            <div>
+              <label class="field-label">Estado Selector</label>
+              <select id="genPrEstado">
+                <option value="Automático">Automático</option>
+                <option value="Run">Run</option>
+                <option value="Stop">Stop</option>
+              </select>
+            </div>
+            <div><label class="field-label">Hora Final</label><input type="time" id="genPrFin"></div>
+          </div>
+
+          <h4 style="color:var(--accent); margin-bottom:8px; font-size:0.9rem;">Lecturas de Display</h4>
+          <div class="grid-4">
+            <div><label class="field-label">Hora Lectura</label><input type="time" id="genPrHoraLec"></div>
+            <div><label class="field-label">Batería (V)</label><input type="number" step="0.1" id="genPrBat" placeholder="27.2"></div>
+            <div><label class="field-label">Temperatura (°C)</label><input type="number" step="0.1" id="genPrTemp" placeholder="78"></div>
+            <div><label class="field-label">Combustible (%)</label><input type="number" id="genPrComb" placeholder="82"></div>
+            <div><label class="field-label">Voltaje L1-L2 (V)</label><input type="number" id="genPrVll12" placeholder="380"></div>
+            <div><label class="field-label">Voltaje L2-L3 (V)</label><input type="number" id="genPrVll23" placeholder="380"></div>
+            <div><label class="field-label">Voltaje L3-L1 (V)</label><input type="number" id="genPrVll31" placeholder="380"></div>
+            <div><label class="field-label">Voltajes L-N (R/S/T V)</label><input type="text" id="genPrVln" placeholder="220 / 220 / 220"></div>
+            <div><label class="field-label">Frecuencia (Hz)</label><input type="number" step="0.1" id="genPrHz" placeholder="50.0"></div>
+            <div><label class="field-label">Potencia Activa (kW)</label><input type="number" step="0.1" id="genPrKw" placeholder="450"></div>
+            <div><label class="field-label">Potencia Aparente (kVA)</label><input type="number" step="0.1" id="genPrKva" placeholder="510"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label class="field-label">Observaciones de Prueba / Corte</label>
+            <textarea id="genPrObs" rows="2" placeholder="Comportamiento bajo carga, transferencia, novedades..."></textarea>
+          </div>
+        </div>
+
+        <div id="opContainerGen"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveGenerador()">📤 Final- Enviado de Registro</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="genHistView" class="hidden">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📜 Historial de Generadores</div></div>
+        <div class="table-wrap" id="genHistTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mod-transferencias" class="module-section">
+    <div class="sub-tabs">
+      <button id="tabTransOper" class="sub-tab active" onclick="switchTransTab('operacion')">⚡ SubEstación & Transferencias</button>
+      <button id="tabTransHist" class="sub-tab" onclick="switchTransTab('historial')">📜 Historial</button>
+      <button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="openReminderManager('Transferencias')">🔔 Recordatorios Transferencias</button>
+    </div>
+
+    <div id="customRemBanner_Transferencias" class="hidden"></div>
+
+    <div id="transOperView">
+      <div class="accordion-item open" id="accTransB">
+        <div class="accordion-header" onclick="toggleAccordion('accTransB')">
+          <span>🏭 SubEstación - Transferencia B (3 Pasos)</span>
+          <span>▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="card" style="background:var(--bg-elevated);">
+            <div class="card-title" style="margin-bottom:10px;">Paso 1: PLC Allen-Bradley (CompactLogix L36ERM)</div>
+            <div class="grid-4" id="plcLedsGrid"></div>
+            <div id="plcResetBlock" class="alert-banner hidden" style="margin-top:12px;">
+              <div>
+                <strong>⚠️ Condición Anormal Detectada en LEDs PLC</strong>
+                <p style="font-size:0.8rem; margin-top:4px;">Verifique estado de falla antes de continuar.</p>
+              </div>
+              <label class="chip-check">
+                <input type="checkbox" id="plcResetDone"> Se realizó verificación y Reseteo de PLC
+              </label>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-elevated);">
+            <div class="card-title" style="margin-bottom:10px;">Paso 2: Transformadores T1 y T2</div>
+            <div class="grid-2">
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <strong>Transformador T1</strong>
+                <div class="grid-3" style="margin-top:8px;">
+                  <div>
+                    <label class="field-label">Nivel Aceite</label>
+                    <select id="t1Nivel" onchange="checkTrafoAlert('t1')"><option>Bien</option><option>Regular</option><option>Mal</option></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Temperatura</label>
+                    <select id="t1Temp" onchange="checkTrafoAlert('t1')"><option>Bien</option><option>Regular</option><option>Mal</option></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Pérdida/Filtración</label>
+                    <select id="t1Fuga" onchange="checkTrafoAlert('t1')"><option value="NO">NO</option><option value="SÍ">SÍ</option></select>
+                  </div>
+                </div>
+                <div id="t1EstadoWrap" class="hidden" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--danger);">
+                  <label class="field-label" style="color:#f87171;">⚠️ Estado Transformador T1</label>
+                  <select id="t1Estado">
+                    <option value="Precaución">Precaución</option>
+                    <option value="Fuera de Servicio">Fuera de Servicio</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <strong>Transformador T2</strong>
+                <div class="grid-3" style="margin-top:8px;">
+                  <div>
+                    <label class="field-label">Nivel Aceite</label>
+                    <select id="t2Nivel" onchange="checkTrafoAlert('t2')"><option>Bien</option><option>Regular</option><option>Mal</option></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Temperatura</label>
+                    <select id="t2Temp" onchange="checkTrafoAlert('t2')"><option>Bien</option><option>Regular</option><option>Mal</option></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Pérdida/Filtración</label>
+                    <select id="t2Fuga" onchange="checkTrafoAlert('t2')"><option value="NO">NO</option><option value="SÍ">SÍ</option></select>
+                  </div>
+                </div>
+                <div id="t2EstadoWrap" class="hidden" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--danger);">
+                  <label class="field-label" style="color:#f87171;">⚠️ Estado Transformador T2</label>
+                  <select id="t2Estado">
+                    <option value="Precaución">Precaución</option>
+                    <option value="Fuera de Servicio">Fuera de Servicio</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-elevated);">
+            <div class="card-title" style="margin-bottom:10px;">Paso 3: Control de Alimentación y Lecturas Transferencia B</div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div>
+                <label class="field-label">Red Normal</label>
+                <select id="tbRedNormal" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">T1</label>
+                <select id="tbDispT1" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">T2</label>
+                <select id="tbDispT2" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Red Emergencia</label>
+                <select id="tbRedEmerg" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">G1</label>
+                <select id="tbDispG1" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">G2</label>
+                <select id="tbDispG2" onchange="updateTbLocks()">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <label class="field-label">Interruptor 1 (Fuente)</label>
+                <select id="tbInt1Source" onchange="updateTbCurrentFields()">
+                  <option value="T1">T1</option>
+                  <option value="G1">G1</option>
+                  <option value="Ninguno">Ninguno</option>
+                </select>
+                <div id="tbInt1Currents" class="grid-4" style="margin-top:10px;">
+                  <div><label class="field-label">L1 (A)</label><input type="number" id="tbI1L1"></div>
+                  <div><label class="field-label">L2 (A)</label><input type="number" id="tbI1L2"></div>
+                  <div><label class="field-label">L3 (A)</label><input type="number" id="tbI1L3"></div>
+                  <div><label class="field-label">Ne (A)</label><input type="number" id="tbI1Ne"></div>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <label class="field-label">Interruptor 2 (Fuente)</label>
+                <select id="tbInt2Source" onchange="updateTbCurrentFields()">
+                  <option value="T2">T2</option>
+                  <option value="G2">G2</option>
+                  <option value="Ninguno">Ninguno</option>
+                </select>
+                <div id="tbInt2Currents" class="grid-4" style="margin-top:10px;">
+                  <div><label class="field-label">L1 (A)</label><input type="number" id="tbI2L1"></div>
+                  <div><label class="field-label">L2 (A)</label><input type="number" id="tbI2L2"></div>
+                  <div><label class="field-label">L3 (A)</label><input type="number" id="tbI2L3"></div>
+                  <div><label class="field-label">Ne (A)</label><input type="number" id="tbI2Ne"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:12px;">
+              <div>
+                <label class="field-label">Hora de Lectura</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="time" id="tbHoraLectura">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="setNowTime('tbHoraLectura')">Ahora</button>
+                </div>
+              </div>
+              <div><label class="field-label">Fecha</label><input type="date" id="tbFecha"></div>
+              <div><label class="field-label">Observaciones</label><input type="text" id="tbObs" placeholder="Observaciones SubEstación / Transf. B"></div>
+            </div>
+
+            <div id="opContainerTransB"></div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" onclick="saveTransferenciaB()">📤 Final- Enviado de Registro</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" id="accTransA">
+        <div class="accordion-header" onclick="toggleAccordion('accTransA')">
+          <span>⚡ Transferencia A</span>
+          <span>▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="card" style="background:var(--bg-elevated);">
+            <div class="card-title" style="margin-bottom:10px;">Medición Analizador de Red</div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div><label class="field-label">Tensión (V)</label><input type="number" step="0.1" id="taTension" placeholder="380"></div>
+              <div><label class="field-label">Corriente (A)</label><input type="number" step="0.1" id="taCorriente" placeholder="145"></div>
+              <div><label class="field-label">Potencia (kW)</label><input type="number" step="0.1" id="taPotencia" placeholder="92"></div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <label class="field-label">Interruptor Q1 (Red)</label>
+                <select id="taQ1Estado"><option value="Cerrado">Cerrado</option><option value="Abierto">Abierto</option></select>
+                <div style="margin-top:8px; display:flex; gap:10px;">
+                  <label class="chip-check"><input type="checkbox" id="taQ1Falla"> Falla</label>
+                  <label class="chip-check"><input type="checkbox" id="taQ1Cargado" checked> Cargado</label>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+                <label class="field-label">Interruptor Q2 (RGrupo)</label>
+                <select id="taQ2Estado"><option value="Abierto">Abierto</option><option value="Cerrado">Cerrado</option></select>
+                <div style="margin-top:8px; display:flex; gap:10px;">
+                  <label class="chip-check"><input type="checkbox" id="taQ2Falla"> Falla</label>
+                  <label class="chip-check"><input type="checkbox" id="taQ2Cargado"> Cargado</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div>
+                <label class="field-label">Selectora Transferencia</label>
+                <select id="taSelTransf"><option>Automático</option><option>Manual</option></select>
+              </div>
+              <div>
+                <label class="field-label">Selectora Retransferencia</label>
+                <select id="taSelRetransf"><option>Automático</option><option>Manual</option></select>
+              </div>
+              <div>
+                <label class="field-label">Selectora Grupo</label>
+                <select id="taSelGrupo"><option>Automático</option><option>Off</option><option>Manual</option></select>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <label class="chip-check"><input type="checkbox" id="taAlarmaGrupo"> 🚨 Alarma Grupo</label>
+              <label class="chip-check"><input type="checkbox" id="taDemandaGrupo"> ⚡ Demanda Grupo</label>
+              <label class="chip-check"><input type="checkbox" id="taReset"> 🔄 Reset Ejecutado</label>
+            </div>
+
+            <div class="grid-3">
+              <div><label class="field-label">Fecha</label><input type="date" id="taFecha"></div>
+              <div><label class="field-label">Hora</label><input type="time" id="taHora"></div>
+              <div><label class="field-label">Observaciones</label><input type="text" id="taObs" placeholder="Observaciones Transferencia A"></div>
+            </div>
+
+            <div id="opContainerTransA"></div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" onclick="saveTransferenciaA()">📤 Final- Enviado de Registro</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="transHistView" class="hidden">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📜 Historial de Transferencias y SubEstación</div></div>
+        <div class="table-wrap" id="transHistTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mod-ups" class="module-section">
+    <div class="sub-tabs">
+      <button id="tabUpsInsp" class="sub-tab active" onclick="switchUpsTab('inspeccion')">🔋 Inspección</button>
+      <button id="tabUpsReg" class="sub-tab" onclick="switchUpsTab('registros')">📋 Registros</button>
+      <button id="tabUpsLcd" class="sub-tab" onclick="switchUpsTab('lcd')">🖥️ LCD Sinóptico</button>
+      <button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="openReminderManager('UPS Edificio B')">🔔 Recordatorios UPS</button>
+    </div>
+
+    <div id="customRemBanner_UPS Edificio B" class="hidden"></div>
+
+    <div id="upsInspView">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⏰ Recordatorio Control Diario</div>
+          <button class="btn btn-secondary btn-sm" onclick="syncUpsSheetsSim()">☁️ Sincronizar Sheets</button>
+        </div>
+        <div id="upsReminderGrid" class="grid-4"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Seleccionar Sala UPS</label>
+            <select id="upsSalaSelect" onchange="renderUpsForm()">
+              <option value="A">SALA A — UPS (#12 a #16 y #19 a #24)</option>
+              <option value="B">SALA B — UPS (#1 a #6 y #10 a #11)</option>
+              <option value="D">SALA D — UPS (#7 a #9)</option>
+              <option value="E">SALA E — UPS (#17 a #18)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Tipo de Inspección</label>
+            <select id="upsTipoSelect" onchange="renderUpsForm()">
+              <option value="diario">1. Diario (Recorrido de Sala)</option>
+              <option value="periodico">2. Periódico (Mediciones Técnicas)</option>
+              <option value="alarma">3. Alarma (Evento Crítico Individual)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Fecha</label>
+            <input type="date" id="upsFecha">
+          </div>
+          <div>
+            <label class="field-label">Hora</label>
+            <input type="time" id="upsHora">
+          </div>
+        </div>
+
+        <div id="upsDynamicForm"></div>
+
+        <div id="opContainerUps"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveUpsControl()">📤 Final- Enviado de Registro</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="upsRegView" class="hidden">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 Registros Guardados UPS Edificio B</div></div>
+        <div class="table-wrap" id="upsHistTable"></div>
+      </div>
+    </div>
+
+    <div id="upsLcdView" class="hidden">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🖥️ Monitor LCD — Estado General de las 24 UPS (#01 a #24)</div></div>
+        <div id="upsLcdGrid" class="grid-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mod-tableros" class="module-section">
+    <div class="card" style="border-left:5px solid var(--accent);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="font-size:1.05rem;">🏥 Tableros Hospitalarios (TH #01 a #24)</strong>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Monitoreo de aislación IT médica y circuitos críticos.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openReminderManager('Tableros TH')">🔔 Recordatorios TH</button>
+          <button class="btn btn-danger btn-sm" onclick="quickUtprEmergency()">🚨 Emergencia Rápida Sala UTPR (TH #17-#18)</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleTablerosTheme()">🌓 Tema Claro / Oscuro</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="customRemBanner_Tableros TH" class="hidden"></div>
+
+    <div class="sub-tabs">
+      <button id="tabThSalas" class="sub-tab active" onclick="switchThTab('salas')">🏥 Salas & TH</button>
+      <button id="tabThHist" class="sub-tab" onclick="switchThTab('historial')">📜 Historial</button>
+    </div>
+
+    <div id="thSalasView">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚦 Semáforo de Salas y Recordatorios Programados</div>
+          <span style="font-size:0.78rem; color:var(--text-muted);">🔴 Pendiente | 🟢 Realizado Hoy | ⚪ Sin control hoy</span>
+        </div>
+        <div id="thSalasGrid" class="grid-3"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Sala Hospitalaria</label>
+            <select id="thSalaSelect" onchange="renderThProcedureForm()">
+              <option value="sala1">Sala 1 - Neo — TH (#12 a #16) [Mar y Vie]</option>
+              <option value="sala2">Sala 2 - Neo — TH (#19 a #24) [Mar y Vie]</option>
+              <option value="partos">Partos/Terapia — TH (#01 a #06 y #10 a #11) [Mié]</option>
+              <option value="intneo">Sala Int. Neo — TH (#07 a #09) [Cada 14d Lun]</option>
+              <option value="utpr">Sala UTPR — TH (#17 a #18) [Cada 14d Jue]</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Procedimiento de Inspección</label>
+            <select id="thProcSelect" onchange="renderThProcedureForm()">
+              <option value="checklist">1. Check List (Secuencial por TH)</option>
+              <option value="control">2. Control Monitor Aislación (Secuencial)</option>
+              <option value="emergencia">3. Emergencia / Alarma (TH Individual)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Fecha</label>
+            <input type="date" id="thFecha">
+          </div>
+          <div>
+            <label class="field-label">Hora</label>
+            <input type="time" id="thHora">
+          </div>
+        </div>
+
+        <div id="thProcedureBody"></div>
+
+        <div id="opContainerTh"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveThRegistro()">📤 Final- Enviado de Registro</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="thHistView" class="hidden">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📜 Historial Tableros Hospitalarios</div></div>
+        <div class="table-wrap" id="thHistTable"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="remManagerModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">🔔 Gestor de Recordatorios por Ficha</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeReminderManager()">Cerrar ✖</button>
+    </div>
+
+    <div id="remAuthBox" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:16px;">
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+        Ingrese la clave de acceso para agregar, modificar o anular recordatorios en cualquier ficha de los 5 módulos.
+      </p>
+      <div class="grid-2" style="align-items:end;">
+        <div>
+          <label class="field-label">Clave de Acceso</label>
+          <input type="password" id="remPinInput" placeholder="Ingrese clave (ej. 1971)" onkeydown="if(event.key==='Enter') verifyReminderPin()">
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%;" onclick="verifyReminderPin()">🔓 Ingresar al Gestor</button>
+        </div>
+      </div>
+      <p id="remAuthError" class="hidden" style="color:#f87171; font-size:0.82rem; margin-top:8px; font-weight:700;">
+        ❌ Clave incorrecta. Intente nuevamente.
+      </p>
+    </div>
+
+    <div id="remPanelUnlocked" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <span class="badge badge-ok">🔓 Acceso Autorizado</span>
+        <button class="btn btn-secondary btn-sm" onclick="lockReminderPanel()">🔒 Bloquear</button>
+      </div>
+
+      <div class="card" style="background:var(--bg-elevated); margin-bottom:16px;">
+        <div class="card-title" style="margin-bottom:10px;" id="remFormTitle">➕ Nuevo Recordatorio</div>
+        <input type="hidden" id="remEditId">
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">1. Opción / Módulo</label>
+            <select id="remModSelect" onchange="populateFichaOptions()">
+              <option value="Ascensores">1. Ascensores</option>
+              <option value="Generadores">2. Generadores</option>
+              <option value="Transferencias">3. Transferencias</option>
+              <option value="UPS Edificio B">4. UPS Edificio B</option>
+              <option value="Tableros TH">5. Tableros TH</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">2. Ficha / Equipo / Sala</label>
+            <select id="remFichaSelect"></select>
+          </div>
+          <div>
+            <label class="field-label">3. Frecuencia</label>
+            <select id="remFreqSelect">
+              <option value="Diario">Diario</option>
+              <option value="Semanal">Semanal</option>
+              <option value="Cada 14 días">Cada 14 días</option>
+              <option value="Fecha puntual">Fecha puntual</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Hora Programada</label>
+            <input type="time" id="remTimeInput" value="08:00">
+          </div>
+          <div>
+            <label class="field-label">Día / Fecha (si aplica)</label>
+            <input type="text" id="remDayInput" placeholder="Ej: Lun/Mié/Vie o 2026-12-05">
+          </div>
+          <div>
+            <label class="field-label">Detalle / Nota de Control</label>
+            <input type="text" id="remNoteInput" placeholder="Ej: Revisar tensión y aislación">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="saveCustomReminder()">💾 Guardar Recordatorio</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetReminderForm()">Limpiar Campos</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Recordatorios Configurados (Agregar / Modificar / Anular)</label>
+        <div id="remListContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSPiVJB1FYsLBqvMRzbEEHhDn7hX4PHv-ulJRB5XqQc63YngZY1E3VZv0wkFc9keZwyg/exec";
+const ACCESS_PIN = "1971";
+
+const OPERARIOS_LIST = [
+  "Murillo José Luis",
+  "Novicov Federico",
+  "Cabañas Gustavo",
+  "Condorí Lucas",
+  "Bejarano Diego",
+  "Landa Alejandro",
+  "Gimenez Andres",
+  "Fernandes Yair",
+  "Sinatra Matías",
+  "Olmedo Orlando",
+  "Soria Carlos",
+  "Masman Diego",
+  "Uncos Luis"
+];
+
+const ASCENSORES_DATA = [
+  { id: 1, code: "#01", name: "Consultorios", pisos: ["S.S.", "P.B.", "1°P", "2°P"] },
+  { id: 2, code: "#02", name: "Consultorios", pisos: ["S.S.", "P.B.", "1°P", "2°P"] },
+  { id: 3, code: "#03", name: "Portería", pisos: ["S.S.", "P.B.", "E.P.", "1°P", "2°P", "3°P"] },
+  { id: 4, code: "#04", name: "Portería", pisos: ["S.S.", "P.B.", "E.P.", "1°P", "2°P", "3°P"] },
+  { id: 5, code: "#05", name: "Quirófano", pisos: ["S.S.", "P.B.", "1°P", "2°P"] },
+  { id: 6, code: "#06", name: "Quirófano", pisos: ["S.S.", "P.B.", "1°P", "2°P"] },
+  { id: 7, code: "#07", name: "Internación Clínica Médica", pisos: ["S.S.", "P.B.", "1°P", "2°P", "3°P"] },
+  { id: 8, code: "#08", name: "Internación Clínica Médica", pisos: ["S.S.", "P.B.", "1°P", "2°P", "3°P"] },
+  { id: 9, code: "#09", name: "Montacargas", pisos: ["S.S.", "P.B.", "1°P", "2°P", "3°P"] },
+  { id: 10, code: "#10", name: "Laboratorio", pisos: ["S.S.", "P.B.", "1°P"] },
+  { id: 11, code: "#11", name: "Camilleros", pisos: ["S.S.", "P.B.", "E.P.", "1°P", "2°P", "3°P"] },
+  { id: 12, code: "#12", name: "Camilleros", pisos: ["S.S.", "P.B.", "E.P.", "1°P", "2°P", "3°P"] },
+  { id: 13, code: "#13", name: "Público", pisos: ["P.B.", "1°P", "2°P", "3°P"] },
+  { id: 14, code: "#14", name: "Público", pisos: ["P.B.", "1°P", "2°P", "3°P"] },
+  { id: 15, code: "#15", name: "Personal Neo", pisos: ["P.B.", "1°P", "2°P"] },
+  { id: 16, code: "#16", name: "Montaremedios", pisos: ["S.S.", "P.B.", "1°P", "2°P"] }
+];
+
+const UPS_SALAS = {
+  A: {
+    name: "SALA A",
+    units: [12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24],
+    labelUnits: "UPS (#12 a #16 y #19 a #24)",
+    scheduleText: "Lun–Vie 07:00 y 14:00 | Sáb–Dom 12:00"
+  },
+  B: {
+    name: "SALA B",
+    units: [1, 2, 3, 4, 5, 6, 10, 11],
+    labelUnits: "UPS (#1 a #6 y #10 a #11)",
+    scheduleText: "Lun–Vie 07:00 y 14:00 | Sáb–Dom 12:00"
+  },
+  D: {
+    name: "SALA D",
+    units: [7, 8, 9],
+    labelUnits: "UPS (#7 a #9)",
+    scheduleText: "Cada 14 días — Miércoles 07:00"
+  },
+  E: {
+    name: "SALA E",
+    units: [17, 18],
+    labelUnits: "UPS (#17 a #18)",
+    scheduleText: "Cada 14 días — Jueves 07:00"
+  }
+};
+
+const UPS_ALARM_ACTIONS = [
+  "1. Verificar tensión de entrada red",
+  "2. Revisar estado de interruptores entrada/salida",
+  "3. Comprobar temperatura de sala y ventilación",
+  "4. Verificar banco de baterías y bornes",
+  "5. Revisar código de falla en display LCD",
+  "6. Comprobar estado de Bypass estático/manual",
+  "7. Medir salida conectada (%)",
+  "8. Verificar ausencia de olor a recalentamiento",
+  "9. Ejecutar silenciado de alarma sonora",
+  "10. Realizar reset de evento si corresponde",
+  "11. Notificar a guardia / supervisión",
+  "12. Dejar unidad en servicio normal / bypass seguro"
+];
+
+const TH_SALAS = {
+  sala1: { name: "Sala 1 - Neo", ths: [12,13,14,15,16], freq: "Semanal: Martes y Viernes", days: [2, 5], biweekly: false },
+  sala2: { name: "Sala 2 - Neo", ths: [19,20,21,22,23,24], freq: "Semanal: Martes y Viernes", days: [2, 5], biweekly: false },
+  partos: { name: "Partos/Terapia", ths: [1,2,3,4,5,6,10,11], freq: "Semanal: Miércoles", days: [3], biweekly: false },
+  intneo: { name: "Sala Int. Neo", ths: [7,8,9], freq: "Cada 14 días: Lunes", days: [1], biweekly: true },
+  utpr: { name: "Sala UTPR", ths: [17,18], freq: "Cada 14 días: Jueves", days: [4], biweekly: true }
+};
+
+let appDB = JSON.parse(localStorage.getItem("electricidadControlDB_v3")) || {
+  registros: [],
+  genCompletedSlots: {},
+  upsCompletedSlots: {},
+  customReminders: [],
+  thLightMode: false
+};
+
+function saveDB() {
+  localStorage.setItem("electricidadControlDB_v3", JSON.stringify(appDB));
+  refreshAllIndicators();
+}
+
+async function sendToGoogleSheets(payload) {
+  if (!APPS_SCRIPT_URL) {
+    return { sent: false, reason: "URL no configurada" };
+  }
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error("Error enviando a Google Sheets:", err);
+    return { sent: false, reason: err.message || String(err) };
+  }
+}
+
+function resetModuleForm(scope) {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0, 5);
+
+  if (scope === 'asc_simple') {
+    ascLockedMode = null;
+    document.getElementById('ascActiveBanner').classList.add('hidden');
+    document.getElementById('ascLockStatus').textContent = "Modo libre — Seleccione tipo de ronda";
+    document.getElementById('btnAscSimple').disabled = false;
+    document.getElementById('btnAscCompleto').disabled = false;
+
+    document.getElementById('ascSimpleFecha').value = today;
+    document.getElementById('ascSimpleHora').value = nowTime;
+    document.getElementById('ascSimpleObs').value = '';
+    ASCENSORES_DATA.forEach(a => {
+      ascSimpleState[a.id] = { ok: "SI", motivo: "Fuera de Servicio" };
+    });
+    clearSelectedOperarios('ascS');
+    renderAscSimpleList();
+  }
+
+  if (scope === 'asc_completo') {
+    ascLockedMode = null;
+    document.getElementById('ascActiveBanner').classList.add('hidden');
+    document.getElementById('ascLockStatus').textContent = "Modo libre — Seleccione tipo de ronda";
+    document.getElementById('btnAscSimple').disabled = false;
+    document.getElementById('btnAscCompleto').disabled = false;
+
+    document.getElementById('ascCompObs').value = '';
+    ASCENSORES_DATA.forEach(a => {
+      ascCompletoState[a.id] = {
+        audited: false,
+        estado: "Funcionando",
+        luz: "Buena",
+        andar: "Suave",
+        frenado: "Suave",
+        puertaInterna: "OK",
+        pisosOk: [...a.pisos]
+      };
+    });
+    document.getElementById('ascCompSelect').value = 1;
+    clearSelectedOperarios('ascC');
+    renderAscCompletoUnit();
+  }
+
+  if (scope === 'generadores') {
+    document.getElementById('genRutFecha').value = today;
+    document.getElementById('genRutHora').value = nowTime;
+    document.getElementById('genRutSelector').value = 'Automático';
+    ['genRutBat', 'genRutTemp', 'genRutComb', 'genRutObs'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+
+    document.getElementById('genPrFecha').value = today;
+    document.getElementById('genPrInicio').value = nowTime;
+    document.getElementById('genPrEstado').value = 'Automático';
+    document.getElementById('genPrFin').value = '';
+    document.getElementById('genPrHoraLec').value = nowTime;
+    [
+      'genPrBat', 'genPrTemp', 'genPrComb',
+      'genPrVll12', 'genPrVll23', 'genPrVll31', 'genPrVln',
+      'genPrHz', 'genPrKw', 'genPrKva', 'genPrObs'
+    ].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    clearSelectedOperarios('gen');
+  }
+
+  if (scope === 'trans_b') {
+    PLC_LEDS.forEach(l => plcLedState[l.name] = l.normal);
+    document.getElementById('plcResetDone').checked = false;
+    renderPlcLeds();
+
+    ['t1', 't2'].forEach(p => {
+      document.getElementById(`${p}Nivel`).value = 'Bien';
+      document.getElementById(`${p}Temp`).value = 'Bien';
+      document.getElementById(`${p}Fuga`).value = 'NO';
+      document.getElementById(`${p}Estado`).value = 'Precaución';
+      checkTrafoAlert(p);
+    });
+
+    document.getElementById('tbRedNormal').value = 'SÍ';
+    document.getElementById('tbDispT1').value = 'SÍ';
+    document.getElementById('tbDispT2').value = 'SÍ';
+    document.getElementById('tbRedEmerg').value = 'SÍ';
+    document.getElementById('tbDispG1').value = 'SÍ';
+    document.getElementById('tbDispG2').value = 'SÍ';
+
+    document.getElementById('tbInt1Source').value = 'T1';
+    document.getElementById('tbInt2Source').value = 'T2';
+    ['tbI1L1', 'tbI1L2', 'tbI1L3', 'tbI1Ne', 'tbI2L1', 'tbI2L2', 'tbI2L3', 'tbI2Ne', 'tbObs'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('tbFecha').value = today;
+    document.getElementById('tbHoraLectura').value = nowTime;
+    updateTbLocks();
+    clearSelectedOperarios('transB');
+  }
+
+  if (scope === 'trans_a') {
+    ['taTension', 'taCorriente', 'taPotencia', 'taObs'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('taQ1Estado').value = 'Cerrado';
+    document.getElementById('taQ2Estado').value = 'Abierto';
+    document.getElementById('taQ1Falla').checked = false;
+    document.getElementById('taQ1Cargado').checked = true;
+    document.getElementById('taQ2Falla').checked = false;
+    document.getElementById('taQ2Cargado').checked = false;
+
+    document.getElementById('taSelTransf').value = 'Automático';
+    document.getElementById('taSelRetransf').value = 'Automático';
+    document.getElementById('taSelGrupo').value = 'Automático';
+
+    document.getElementById('taAlarmaGrupo').checked = false;
+    document.getElementById('taDemandaGrupo').checked = false;
+    document.getElementById('taReset').checked = false;
+
+    document.getElementById('taFecha').value = today;
+    document.getElementById('taHora').value = nowTime;
+    clearSelectedOperarios('transA');
+  }
+
+  if (scope === 'ups') {
+    document.getElementById('upsFecha').value = today;
+    document.getElementById('upsHora').value = nowTime;
+    renderUpsForm();
+    clearSelectedOperarios('ups');
+  }
+
+  if (scope === 'th') {
+    document.getElementById('thFecha').value = today;
+    document.getElementById('thHora').value = nowTime;
+    holdTimers = {};
+    renderThProcedureForm();
+    clearSelectedOperarios('th');
+  }
+}
+
+let remUnlocked = false;
+let remPresetModule = null;
+
+function getFichasByModule(mod) {
+  if (mod === "Ascensores") {
+    return ASCENSORES_DATA.map(a => `${a.code} — ${a.name}`);
+  }
+  if (mod === "Generadores") {
+    return ["G#1 — Perkins 1505 kVA", "G#2 — Perkins 1505 kVA", "G#3 — Cat C32 1600 kVA"];
+  }
+  if (mod === "Transferencias") {
+    return ["SubEstación — PLC L36ERM", "Transformador T1", "Transformador T2", "Transferencia B", "Transferencia A"];
+  }
+  if (mod === "UPS Edificio B") {
+    const rooms = Object.keys(UPS_SALAS).map(k => `${UPS_SALAS[k].name} (${UPS_SALAS[k].labelUnits})`);
+    const units = Array.from({length: 24}, (_, i) => `UPS #${String(i+1).padStart(2,'0')}`);
+    return [...rooms, ...units];
+  }
+  if (mod === "Tableros TH") {
+    const salas = Object.keys(TH_SALAS).map(k => `${TH_SALAS[k].name} (TH #${TH_SALAS[k].ths.map(n=>String(n).padStart(2,'0')).join(', #')})`);
+    const ths = Array.from({length: 24}, (_, i) => `TH #${String(i+1).padStart(2,'0')}`);
+    return [...salas, ...ths];
+  }
+  return [];
+}
+
+function openReminderManager(presetMod) {
+  remPresetModule = presetMod || null;
+  document.getElementById('remAuthError').classList.add('hidden');
+  document.getElementById('remPinInput').value = '';
+  document.getElementById('remAuthBox').classList.toggle('hidden', remUnlocked);
+  document.getElementById('remPanelUnlocked').classList.toggle('hidden', !remUnlocked);
+
+  if (remUnlocked) {
+    if (remPresetModule) {
+      document.getElementById('remModSelect').value = remPresetModule;
+    }
+    populateFichaOptions();
+    renderCustomRemindersList();
+  }
+  document.getElementById('remManagerModal').classList.add('open');
+}
+
+function closeReminderManager() {
+  document.getElementById('remManagerModal').classList.remove('open');
+}
+
+function verifyReminderPin() {
+  const val = document.getElementById('remPinInput').value.trim();
+  if (val === ACCESS_PIN) {
+    remUnlocked = true;
+    document.getElementById('remAuthError').classList.add('hidden');
+    document.getElementById('remAuthBox').classList.add('hidden');
+    document.getElementById('remPanelUnlocked').classList.remove('hidden');
+    if (remPresetModule) {
+      document.getElementById('remModSelect').value = remPresetModule;
+    }
+    populateFichaOptions();
+    renderCustomRemindersList();
+  } else {
+    document.getElementById('remAuthError').classList.remove('hidden');
+  }
+}
+
+function lockReminderPanel() {
+  remUnlocked = false;
+  document.getElementById('remAuthBox').classList.remove('hidden');
+  document.getElementById('remPanelUnlocked').classList.add('hidden');
+  document.getElementById('remPinInput').value = '';
+}
+
+function populateFichaOptions(selectedFicha) {
+  const mod = document.getElementById('remModSelect').value;
+  const sel = document.getElementById('remFichaSelect');
+  const items = getFichasByModule(mod);
+  sel.innerHTML = items.map(item => `<option value="${item}">${item}</option>`).join('');
+  if (selectedFicha && items.includes(selectedFicha)) {
+    sel.value = selectedFicha;
+  }
+}
+
+function resetReminderForm() {
+  document.getElementById('remEditId').value = '';
+  document.getElementById('remFormTitle').textContent = '➕ Nuevo Recordatorio';
+  if (remPresetModule) document.getElementById('remModSelect').value = remPresetModule;
+  populateFichaOptions();
+  document.getElementById('remFreqSelect').value = 'Diario';
+  document.getElementById('remTimeInput').value = '08:00';
+  document.getElementById('remDayInput').value = '';
+  document.getElementById('remNoteInput').value = '';
+}
+
+function saveCustomReminder() {
+  const editId = document.getElementById('remEditId').value;
+  const mod = document.getElementById('remModSelect').value;
+  const ficha = document.getElementById('remFichaSelect').value;
+  const freq = document.getElementById('remFreqSelect').value;
+  const hora = document.getElementById('remTimeInput').value;
+  const dia = document.getElementById('remDayInput').value.trim();
+  const nota = document.getElementById('remNoteInput').value.trim();
+
+  if (editId) {
+    const idx = appDB.customReminders.findIndex(r => String(r.id) === String(editId));
+    if (idx !== -1) {
+      appDB.customReminders[idx] = {
+        ...appDB.customReminders[idx],
+        modulo: mod,
+        ficha: ficha,
+        frecuencia: freq,
+        hora: hora,
+        dia: dia,
+        nota: nota
+      };
+    }
+  } else {
+    appDB.customReminders.unshift({
+      id: Date.now(),
+      modulo: mod,
+      ficha: ficha,
+      frecuencia: freq,
+      hora: hora,
+      dia: dia,
+      nota: nota,
+      activo: true
+    });
+  }
+
+  saveDB();
+  resetReminderForm();
+  renderCustomRemindersList();
+  renderModuleReminderBanners();
+}
+
+function editCustomReminder(id) {
+  const rem = appDB.customReminders.find(r => r.id === id);
+  if (!rem) return;
+  document.getElementById('remEditId').value = rem.id;
+  document.getElementById('remFormTitle').textContent = '✏️ Modificar Recordatorio';
+  document.getElementById('remModSelect').value = rem.modulo;
+  populateFichaOptions(rem.ficha);
+  document.getElementById('remFreqSelect').value = rem.frecuencia;
+  document.getElementById('remTimeInput').value = rem.hora;
+  document.getElementById('remDayInput').value = rem.dia || '';
+  document.getElementById('remNoteInput').value = rem.nota || '';
+}
+
+function toggleAnularReminder(id) {
+  const rem = appDB.customReminders.find(r => r.id === id);
+  if (!rem) return;
+  rem.activo = !rem.activo;
+  saveDB();
+  renderCustomRemindersList();
+  renderModuleReminderBanners();
+}
+
+function deleteCustomReminder(id) {
+  if (!confirm("¿Eliminar permanentemente este recordatorio?")) return;
+  appDB.customReminders = appDB.customReminders.filter(r => r.id !== id);
+  saveDB();
+  renderCustomRemindersList();
+  renderModuleReminderBanners();
+}
+
+function renderCustomRemindersList() {
+  const box = document.getElementById('remListContainer');
+  if (!appDB.customReminders || appDB.customReminders.length === 0) {
+    box.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px;">No hay recordatorios personalizados cargados.</p>`;
+    return;
+  }
+
+  box.innerHTML = appDB.customReminders.map(r => `
+    <div class="custom-rem-card ${r.activo ? '' : 'disabled-rem'}">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-accent">${r.modulo}</span>
+          <strong>${r.ficha}</strong>
+          <span class="badge ${r.activo ? 'badge-ok' : 'badge-danger'}">${r.activo ? 'ACTIVO' : 'ANULADO'}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">
+          ${r.frecuencia} · Hora: <strong>${r.hora || '--:--'}</strong> ${r.dia ? `· Día/Fecha: <strong>${r.dia}</strong>` : ''}
+        </div>
+        ${r.nota ? `<div style="font-size:0.8rem; margin-top:3px;">Nota: ${r.nota}</div>` : ''}
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="editCustomReminder(${r.id})">✏️ Modificar</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleAnularReminder(${r.id})">${r.activo ? '🚫 Anular' : '✔ Activar'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomReminder(${r.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderModuleReminderBanners() {
+  const mods = ["Ascensores", "Generadores", "Transferencias", "UPS Edificio B", "Tableros TH"];
+  mods.forEach(mod => {
+    const banner = document.getElementById(`customRemBanner_${mod}`);
+    if (!banner) return;
+    const activeList = (appDB.customReminders || []).filter(r => r.modulo === mod && r.activo);
+    if (activeList.length === 0) {
+      banner.className = "hidden";
+      banner.innerHTML = "";
+      return;
+    }
+    banner.className = "card";
+    banner.style.borderLeft = "4px solid var(--accent)";
+    banner.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong style="color:var(--accent);">🔔 Recordatorios Programados en ${mod} (${activeList.length})</strong>
+        <button class="btn btn-secondary btn-sm" onclick="openReminderManager('${mod}')">⚙️ Gestionar</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        ${activeList.map(r => `
+          <span class="badge badge-accent" style="font-size:0.78rem; padding:6px 10px;">
+            ${r.ficha} — ${r.frecuencia} ${r.hora ? `(${r.hora})` : ''} ${r.dia ? `[${r.dia}]` : ''} ${r.nota ? `· ${r.nota}` : ''}
+          </span>
+        `).join('')}
+      </div>
+    `;
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  const str = now.toLocaleDateString('es-AR') + ' ' + now.toLocaleTimeString('es-AR');
+  document.getElementById('liveClock').textContent = str;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function switchModule(mod) {
+  document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('mod-' + mod).classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.nav-btn[data-mod="${mod}"]`).classList.add('active');
+
+  document.body.className = 'theme-' + mod;
+  if (mod === 'tableros' && appDB.thLightMode) {
+    document.body.classList.add('light-mode');
+  }
+
+  const titles = {
+    ascensores: "Módulo 1: Ascensores (16 Unidades)",
+    generadores: "Módulo 2: Generadores (G#1, G#2, G#3)",
+    transferencias: "Módulo 3: Transferencias y SubEstación",
+    ups: "Módulo 4: UPS Edificio B (24 Unidades)",
+    tableros: "Módulo 5: Tableros Hospitalarios (TH #01–#24)"
+  };
+  document.getElementById('currentModuleSubtitle').textContent = titles[mod];
+}
+
+function renderOperariosWidget(containerId, prefix) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  let html = `
+    <div class="operarios-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label class="field-label" style="margin:0;">👷 Operarios Intervinientes (Selección Múltiple)</label>
+        <span style="font-size:0.75rem; color:var(--accent);" id="${prefix}_opCount">0 seleccionados</span>
+      </div>
+      <div class="operarios-grid">
+  `;
+  OPERARIOS_LIST.forEach(op => {
+    html += `
+      <label class="op-item">
+        <input type="checkbox" name="${prefix}_ops" value="${op}" onchange="updateOpCounter('${prefix}')">
+        <span>${op}</span>
+      </label>
+    `;
+  });
+  html += `</div></div>`;
+  container.innerHTML = html;
+}
+
+function updateOpCounter(prefix) {
+  const checked = document.querySelectorAll(`input[name="${prefix}_ops"]:checked`).length;
+  const el = document.getElementById(`${prefix}_opCount`);
+  if (el) el.textContent = `${checked} seleccionado${checked === 1 ? '' : 's'}`;
+}
+
+function getSelectedOperarios(prefix) {
+  return Array.from(document.querySelectorAll(`input[name="${prefix}_ops"]:checked`)).map(c => c.value);
+}
+
+function clearSelectedOperarios(prefix) {
+  document.querySelectorAll(`input[name="${prefix}_ops"]`).forEach(c => c.checked = false);
+  updateOpCounter(prefix);
+}
+
+let ascCurrentMode = 'simple';
+let ascLockedMode = null;
+let ascSimpleState = {};
+let ascCompletoState = {};
+
+function initAscensores() {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0,5);
+  document.getElementById('ascSimpleFecha').value = today;
+  document.getElementById('ascSimpleHora').value = nowTime;
+
+  ASCENSORES_DATA.forEach(a => {
+    ascSimpleState[a.id] = { ok: "SI", motivo: "Fuera de Servicio" };
+    ascCompletoState[a.id] = {
+      audited: false,
+      estado: "Funcionando",
+      luz: "Buena",
+      andar: "Suave",
+      frenado: "Suave",
+      puertaInterna: "OK",
+      pisosOk: [...a.pisos]
+    };
+  });
+
+  renderOperariosWidget('opContainerAscSimple', 'ascS');
+  renderOperariosWidget('opContainerAscComp', 'ascC');
+
+  const sel = document.getElementById('ascCompSelect');
+  sel.innerHTML = ASCENSORES_DATA.map(a => `<option value="${a.id}">${a.code} — ${a.name}</option>`).join('');
+
+  renderAscSimpleList();
+  renderAscCompletoUnit();
+  renderAscHistorial();
+}
+
+function lockAscFlow(mode) {
+  if (ascLockedMode) return;
+  ascLockedMode = mode;
+  document.getElementById('ascActiveBanner').classList.remove('hidden');
+  document.getElementById('ascLockStatus').textContent = `🔒 En curso: Control ${mode.toUpperCase()}`;
+  document.getElementById('btnAscSimple').disabled = (mode === 'completo');
+  document.getElementById('btnAscCompleto').disabled = (mode === 'simple');
+}
+
+function cancelAscRonda() {
+  ascLockedMode = null;
+  document.getElementById('ascActiveBanner').classList.add('hidden');
+  document.getElementById('ascLockStatus').textContent = "Modo libre — Seleccione tipo de ronda";
+  document.getElementById('btnAscSimple').disabled = false;
+  document.getElementById('btnAscCompleto').disabled = false;
+  initAscensores();
+}
+
+function setAscMode(mode) {
+  if (ascLockedMode && mode !== 'historial' && mode !== ascLockedMode) {
+    alert(`Hay una inspección (${ascLockedMode.toUpperCase()}) en curso. Finalice o cancele antes de cambiar.`);
+    return;
+  }
+  ascCurrentMode = mode;
+  ['Simple', 'Completo', 'Historial'].forEach(m => {
+    document.getElementById('btnAsc' + m).classList.toggle('active', m.toLowerCase() === mode);
+    document.getElementById('asc' + m + 'View').classList.toggle('hidden', m.toLowerCase() !== mode);
+  });
+}
+
+function renderAscSimpleList() {
+  const container = document.getElementById('ascSimpleList');
+  container.innerHTML = ASCENSORES_DATA.map(a => {
+    const st = ascSimpleState[a.id];
+    const isNo = st.ok === "NO";
+    return `
+      <div style="background:var(--bg-elevated); border:1px solid ${isNo ? 'var(--danger)' : 'var(--border)'}; border-radius:10px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong style="color:var(--accent);">${a.code}</strong> — <strong>${a.name}</strong>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Pisos: ${a.pisos.join(', ')}</div>
+          </div>
+          <div class="pill-group">
+            <button type="button" class="pill-btn ${st.ok === 'SI' ? 'active-ok' : ''}" onclick="setAscSimpleUnit(${a.id}, 'SI')">SI</button>
+            <button type="button" class="pill-btn ${st.ok === 'NO' ? 'active-danger' : ''}" onclick="setAscSimpleUnit(${a.id}, 'NO')">NO</button>
+          </div>
+        </div>
+        ${isNo ? `
+          <div style="margin-top:10px;">
+            <label class="field-label">Motivo de No Funcionamiento</label>
+            <select onchange="setAscSimpleMotivo(${a.id}, this.value)">
+              <option ${st.motivo === 'Fuera de Servicio' ? 'selected' : ''}>Fuera de Servicio</option>
+              <option ${st.motivo === 'Llamada a Service' ? 'selected' : ''}>Llamada a Service</option>
+              <option ${st.motivo === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+            </select>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function setAscSimpleUnit(id, val) {
+  lockAscFlow('simple');
+  ascSimpleState[id].ok = val;
+  renderAscSimpleList();
+}
+
+function setAscSimpleMotivo(id, val) {
+  lockAscFlow('simple');
+  ascSimpleState[id].motivo = val;
+}
+
+async function submitAscSimple() {
+  const ops = getSelectedOperarios('ascS');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const fechaRonda = document.getElementById('ascSimpleFecha').value;
+  const horaRonda = document.getElementById('ascSimpleHora').value;
+  const obsVal = document.getElementById('ascSimpleObs').value;
+
+  const unidadesPayload = ASCENSORES_DATA.map(a => ({
+    id: a.id,
+    code: a.code,
+    name: a.name,
+    pisos: a.pisos,
+    ok: ascSimpleState[a.id].ok,
+    motivo: ascSimpleState[a.id].ok === "NO" ? ascSimpleState[a.id].motivo : ""
+  }));
+
+  const fallas = unidadesPayload
+    .filter(u => u.ok === "NO")
+    .map(u => `${u.code} ${u.name} (${u.motivo})`);
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Ascensores",
+    subtipo: "Control Simple",
+    fecha: `${fechaRonda} ${horaRonda}`,
+    detalle: fallas.length === 0 ? "16/16 Operativos" : `Fallas (${fallas.length}): ${fallas.join('; ')}`,
+    obs: obsVal,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "ascensores_simple",
+    fecha: fechaRonda,
+    hora: horaRonda,
+    unidades: unidadesPayload,
+    obs: obsVal,
+    operarios: ops
+  });
+
+  resetModuleForm('asc_simple');
+  renderAscHistorial();
+  alert("✅ Ronda Simple de Ascensores registrada y enviada a Google Sheets.");
+}
+
+function renderAscCompletoUnit() {
+  const id = parseInt(document.getElementById('ascCompSelect').value);
+  const asc = ASCENSORES_DATA.find(a => a.id === id);
+  const st = ascCompletoState[id];
+
+  const auditedCount = Object.values(ascCompletoState).filter(x => x.audited).length;
+  document.getElementById('ascCompProgress').textContent = `${auditedCount} / 16 unidades auditadas en esta sesión`;
+
+  const container = document.getElementById('ascCompForm');
+  container.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <strong>${asc.code} — ${asc.name}</strong>
+      <span class="badge ${st.audited ? 'badge-ok' : 'badge-warn'}">${st.audited ? '✔ Auditado' : 'Pendiente'}</span>
+    </div>
+
+    <div style="margin-bottom:12px; padding:10px; border-radius:8px; background:var(--bg-input); border:1px solid ${st.estado==='Fuera de Servicio'?'var(--danger)':'var(--border)'};">
+      <label class="field-label">Estado Operativo de la Unidad</label>
+      <div class="pill-group">
+        <button type="button" class="pill-btn ${st.estado==='Funcionando'?'active-ok':''}" onclick="updateAscCompEstado(${id}, 'Funcionando')">✔ Funcionando</button>
+        <button type="button" class="pill-btn ${st.estado==='Fuera de Servicio'?'active-danger':''}" onclick="updateAscCompEstado(${id}, 'Fuera de Servicio')">⛔ Fuera de Servicio</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div>
+        <label class="field-label">Luz Cabina</label>
+        <select onchange="updateAscCompField(${id}, 'luz', this.value)">
+          <option ${st.luz==='Buena'?'selected':''}>Buena</option>
+          <option ${st.luz==='Regular'?'selected':''}>Regular</option>
+          <option ${st.luz==='Deficiente'?'selected':''}>Deficiente</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Andar</label>
+        <select onchange="updateAscCompField(${id}, 'andar', this.value)">
+          <option ${st.andar==='Suave'?'selected':''}>Suave</option>
+          <option ${st.andar==='Talonea'?'selected':''}>Talonea</option>
+          <option ${st.andar==='Vibra'?'selected':''}>Vibra</option>
+          <option ${st.andar==='Golpetea'?'selected':''}>Golpetea</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Frenado</label>
+        <select onchange="updateAscCompField(${id}, 'frenado', this.value)">
+          <option ${st.frenado==='Suave'?'selected':''}>Suave</option>
+          <option ${st.frenado==='Desnivel'?'selected':''}>Desnivel</option>
+          <option ${st.frenado==='Brusco'?'selected':''}>Brusco</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Puerta Interna</label>
+        <select onchange="updateAscCompField(${id}, 'puertaInterna', this.value)">
+          <option ${st.puertaInterna==='OK'?'selected':''}>OK — Cierra/Abre Bien</option>
+          <option ${st.puertaInterna==='Falla'?'selected':''}>Con Falla / Roce</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field-label">Verificación por Pisos Correspondientes (${asc.name})</label>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      ${asc.pisos.map(p => `
+        <label class="chip-check">
+          <input type="checkbox" ${st.pisosOk.includes(p) ? 'checked' : ''} onchange="toggleAscCompPiso(${id}, '${p}', this.checked)">
+          Piso ${p} OK
+        </label>
+      `).join('')}
+    </div>
+
+    <button type="button" class="btn btn-ok btn-sm" onclick="confirmAscCompUnit(${id})">✔ Confirmar Unidad y Pasar a Siguiente</button>
+  `;
+}
+
+function updateAscCompEstado(id, val) {
+  lockAscFlow('completo');
+  ascCompletoState[id].estado = val;
+  renderAscCompletoUnit();
+}
+
+function updateAscCompField(id, field, val) {
+  lockAscFlow('completo');
+  ascCompletoState[id][field] = val;
+}
+
+function toggleAscCompPiso(id, piso, checked) {
+  lockAscFlow('completo');
+  let arr = ascCompletoState[id].pisosOk;
+  if (checked && !arr.includes(piso)) arr.push(piso);
+  if (!checked) ascCompletoState[id].pisosOk = arr.filter(x => x !== piso);
+}
+
+function confirmAscCompUnit(id) {
+  lockAscFlow('completo');
+  ascCompletoState[id].audited = true;
+  if (id < 16) {
+    document.getElementById('ascCompSelect').value = id + 1;
+  }
+  renderAscCompletoUnit();
+}
+
+async function submitAscCompleto() {
+  const ops = getSelectedOperarios('ascC');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const audited = ASCENSORES_DATA.filter(a => ascCompletoState[a.id].audited);
+  if (audited.length === 0) { alert("Audite al menos una unidad antes de enviar."); return; }
+
+  const fechaStr = new Date().toLocaleString('es-AR');
+  const obsVal = document.getElementById('ascCompObs').value;
+
+  const unidadesPayload = audited.map(a => {
+    const s = ascCompletoState[a.id];
+    return {
+      id: a.id,
+      code: a.code,
+      name: a.name,
+      audited: true,
+      estado: s.estado,
+      luz: s.luz,
+      andar: s.andar,
+      frenado: s.frenado,
+      puertaInterna: s.puertaInterna,
+      pisosDisponibles: a.pisos,
+      pisosOk: s.pisosOk
+    };
+  });
+
+  const resumen = audited.map(a => {
+    const s = ascCompletoState[a.id];
+    return `${a.code} [${s.estado}]: Luz ${s.luz}, Andar ${s.andar}, Frenado ${s.frenado}, Pta ${s.puertaInterna}`;
+  }).join(' | ');
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Ascensores",
+    subtipo: "Control Completo",
+    fecha: fechaStr,
+    detalle: `${audited.length} unidades auditadas -> ${resumen}`,
+    obs: obsVal,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "ascensores_completo",
+    fecha: fechaStr,
+    unidades: unidadesPayload,
+    obs: obsVal,
+    operarios: ops
+  });
+
+  resetModuleForm('asc_completo');
+  renderAscHistorial();
+  alert("✅ Auditoría Completa de Ascensores guardada y enviada a Google Sheets.");
+}
+
+function renderAscHistorial() {
+  const list = appDB.registros.filter(r => r.modulo === "Ascensores");
+  document.getElementById('ascHistTable').innerHTML = buildHistoryTableHTML(list);
+}
+
+const GENERADORES_INFO = [
+  { id: "G#1", model: "Perkins 1505 kVA" },
+  { id: "G#2", model: "Perkins 1505 kVA" },
+  { id: "G#3", model: "Cat C32 1600 kVA" }
+];
+let selectedGeneratorId = "G#1";
+
+function initGeneradores() {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0,5);
+  document.getElementById('genRutFecha').value = today;
+  document.getElementById('genRutHora').value = nowTime;
+  document.getElementById('genPrFecha').value = today;
+  document.getElementById('genPrInicio').value = nowTime;
+  document.getElementById('genPrHoraLec').value = nowTime;
+
+  renderOperariosWidget('opContainerGen', 'gen');
+  renderGenReminderAndCards();
+  renderGenHistorial();
+}
+
+function switchGenTab(tab) {
+  document.getElementById('tabGenNuevo').classList.toggle('active', tab === 'nuevo');
+  document.getElementById('tabGenHist').classList.toggle('active', tab === 'historial');
+  document.getElementById('genNuevoView').classList.toggle('hidden', tab !== 'nuevo');
+  document.getElementById('genHistView').classList.toggle('hidden', tab !== 'historial');
+  if (tab === 'historial') renderGenHistorial();
+}
+
+function toggleGenFormFlow() {
+  const fn = document.getElementById('genSelectFuncion').value;
+  document.getElementById('genFlowRutinario').classList.toggle('hidden', fn !== 'rutinario');
+  document.getElementById('genFlowPrueba').classList.toggle('hidden', fn !== 'prueba');
+}
+
+function getGenScheduleSlots() {
+  const now = new Date();
+  const day = now.getDay();
+  const isWeekend = (day === 0 || day === 6);
+  return isWeekend ? ["08:00", "19:00"] : ["07:30", "14:30", "21:30"];
+}
+
+function getActiveGenSlot() {
+  const slots = getGenScheduleSlots();
+  const now = new Date();
+  const curMins = now.getHours() * 60 + now.getMinutes();
+  let activeSlot = slots[0];
+  slots.forEach(s => {
+    const [h, m] = s.split(':').map(Number);
+    if (curMins >= h * 60 + m) activeSlot = s;
+  });
+  return activeSlot;
+}
+
+function renderGenReminderAndCards() {
+  const slots = getGenScheduleSlots();
+  const activeSlot = getActiveGenSlot();
+  const todayKey = new Date().toISOString().split('T')[0];
+
+  const remGrid = document.getElementById('genReminderGrid');
+  let anyPending = false;
+
+  remGrid.innerHTML = slots.map(slot => {
+    const isCurrentOrPast = slot <= activeSlot;
+    const completedGens = GENERADORES_INFO.filter(g => appDB.genCompletedSlots[`${todayKey}_${slot}_${g.id}`]);
+    const pendingGens = GENERADORES_INFO.filter(g => !appDB.genCompletedSlots[`${todayKey}_${slot}_${g.id}`]);
+    const isPendingNow = isCurrentOrPast && pendingGens.length > 0;
+    if (isPendingNow) anyPending = true;
+
+    return `
+      <div style="background:var(--bg-elevated); border:1px solid ${isPendingNow ? 'var(--danger)' : 'var(--border)'}; border-radius:10px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Franja ${slot} hs</strong>
+          ${isPendingNow ? '<span class="blink-red" title="Pendiente"></span>' : (pendingGens.length === 0 ? '<span class="dot-green"></span>' : '<span class="dot-gray"></span>')}
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
+          Registrados: ${completedGens.length}/3
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          ${GENERADORES_INFO.map(g => {
+            const done = appDB.genCompletedSlots[`${todayKey}_${slot}_${g.id}`];
+            return done
+              ? `<span class="badge badge-ok">✔ ${g.id}</span>`
+              : `<button type="button" class="btn btn-secondary btn-sm" onclick="selectGeneratorCard('${g.id}')">+ ${g.id}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const customActiveGen = (appDB.customReminders || []).some(r => r.modulo === "Generadores" && r.activo);
+  document.getElementById('navDotGen').classList.toggle('hidden', !(anyPending || customActiveGen));
+
+  const genObj = GENERADORES_INFO.find(g => g.id === selectedGeneratorId);
+  document.getElementById('genSelectedTitle').textContent = `${genObj.id} (${genObj.model})`;
+
+  document.getElementById('genCardsGrid').innerHTML = GENERADORES_INFO.map(g => {
+    const lastRec = appDB.registros.find(r => r.modulo === "Generadores" && r.equipo === g.id);
+    const isSel = selectedGeneratorId === g.id;
+    return `
+      <div class="card" style="margin-bottom:0; border:2px solid ${isSel ? 'var(--accent)' : 'var(--border)'}; background:${isSel ? 'var(--accent-soft)' : 'var(--bg-card)'}; cursor:pointer; padding:18px;" onclick="selectGeneratorCard('${g.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--accent); font-size:1.25rem;">${g.id}</strong>
+          <span class="badge ${isSel ? 'badge-accent' : 'badge-ok'}">${isSel ? '✔ SELECCIONADO' : 'Automático'}</span>
+        </div>
+        <div style="font-size:0.95rem; font-weight:600; margin:6px 0;">${g.model}</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);">
+          ${lastRec ? `Último: ${lastRec.fecha}` : 'Sin registros previos'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectGeneratorCard(genId) {
+  selectedGeneratorId = genId;
+  renderGenReminderAndCards();
+}
+
+async function saveGenerador() {
+  const ops = getSelectedOperarios('gen');
+  if (ops.length === 0) { alert("Seleccione al menos un operario firmante."); return; }
+
+  const equipo = selectedGeneratorId;
+  const genObj = GENERADORES_INFO.find(g => g.id === equipo);
+  const fn = document.getElementById('genSelectFuncion').value;
+  const todayKey = new Date().toISOString().split('T')[0];
+  const slot = getActiveGenSlot();
+
+  let detalle = "";
+  let obs = "";
+  let sheetPayload = null;
+
+  if (fn === 'rutinario') {
+    const fechaVal = document.getElementById('genRutFecha').value;
+    const horaVal = document.getElementById('genRutHora').value;
+    const sel = document.getElementById('genRutSelector').value;
+    const bat = document.getElementById('genRutBat').value;
+    const temp = document.getElementById('genRutTemp').value;
+    const comb = document.getElementById('genRutComb').value;
+    obs = document.getElementById('genRutObs').value;
+
+    detalle = `Rutinario (${slot}) | Sel: ${sel} | Bat: ${bat || "-"}V | Temp: ${temp || "-"}°C | Comb: ${comb || "-"}%`;
+    appDB.genCompletedSlots[`${todayKey}_${slot}_${equipo}`] = true;
+
+    sheetPayload = {
+      controlType: "generador_rutinario",
+      fecha: fechaVal,
+      hora: horaVal,
+      franja: slot,
+      equipoId: equipo,
+      modelo: genObj ? genObj.model : "",
+      selector: sel,
+      bateriaV: bat,
+      temperaturaC: temp,
+      combustiblePct: comb,
+      obs: obs,
+      operarios: ops
+    };
+  } else {
+    const fechaVal = document.getElementById('genPrFecha').value;
+    const ini = document.getElementById('genPrInicio').value;
+    const estSel = document.getElementById('genPrEstado').value;
+    const fin = document.getElementById('genPrFin').value;
+    const horaLec = document.getElementById('genPrHoraLec').value;
+    const bat = document.getElementById('genPrBat').value;
+    const temp = document.getElementById('genPrTemp').value;
+    const comb = document.getElementById('genPrComb').value;
+    const vll12 = document.getElementById('genPrVll12').value;
+    const vll23 = document.getElementById('genPrVll23').value;
+    const vll31 = document.getElementById('genPrVll31').value;
+    const vln = document.getElementById('genPrVln').value;
+    const hz = document.getElementById('genPrHz').value;
+    const kw = document.getElementById('genPrKw').value;
+    const kva = document.getElementById('genPrKva').value;
+    obs = document.getElementById('genPrObs').value;
+
+    detalle = `Prueba/Corte (${ini}-${fin}) | ${hz || "-"}Hz | ${kw || "-"}kW / ${kva || "-"}kVA | Bat:${bat || "-"}V`;
+
+    sheetPayload = {
+      controlType: "generador_prueba",
+      fecha: fechaVal,
+      horaInicio: ini,
+      estadoSelector: estSel,
+      horaFinal: fin,
+      equipoId: equipo,
+      modelo: genObj ? genObj.model : "",
+      horaLectura: horaLec,
+      bateriaV: bat,
+      temperaturaC: temp,
+      combustiblePct: comb,
+      vll12: vll12,
+      vll23: vll23,
+      vll31: vll31,
+      vln: vln,
+      frecuenciaHz: hz,
+      potenciaKw: kw,
+      potenciaKva: kva,
+      obs: obs,
+      operarios: ops
+    };
+  }
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Generadores",
+    equipo: equipo,
+    subtipo: fn === 'rutinario' ? "Control Rutinario" : "Prueba / Corte Red",
+    fecha: new Date().toLocaleString('es-AR'),
+    detalle: `${equipo}: ${detalle}`,
+    obs: obs,
+    operarios: ops
+  });
+
+  saveDB();
+  await sendToGoogleSheets(sheetPayload);
+  resetModuleForm('generadores');
+  renderGenReminderAndCards();
+  renderGenHistorial();
+  alert(`✅ Registro guardado y enviado a Google Sheets para ${equipo}.`);
+}
+
+function renderGenHistorial() {
+  const list = appDB.registros.filter(r => r.modulo === "Generadores");
+  document.getElementById('genHistTable').innerHTML = buildHistoryTableHTML(list);
+}
+
+const PLC_LEDS = [
+  { name: "RUN", normal: "SÍ" },
+  { name: "NS", normal: "SÍ" },
+  { name: "I/O", normal: "SÍ" },
+  { name: "LINK 2", normal: "SÍ", blink: true },
+  { name: "OK", normal: "SÍ" },
+  { name: "FORCE", normal: "NO" },
+  { name: "LINK 1", normal: "NO" },
+  { name: "SD", normal: "NO" }
+];
+let plcLedState = {};
+
+function initTransferencias() {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0,5);
+  document.getElementById('tbFecha').value = today;
+  document.getElementById('tbHoraLectura').value = nowTime;
+  document.getElementById('taFecha').value = today;
+  document.getElementById('taHora').value = nowTime;
+
+  PLC_LEDS.forEach(l => plcLedState[l.name] = l.normal);
+  renderPlcLeds();
+  renderOperariosWidget('opContainerTransB', 'transB');
+  renderOperariosWidget('opContainerTransA', 'transA');
+  updateTbLocks();
+  renderTransHistorial();
+}
+
+function switchTransTab(tab) {
+  document.getElementById('tabTransOper').classList.toggle('active', tab === 'operacion');
+  document.getElementById('tabTransHist').classList.toggle('active', tab === 'historial');
+  document.getElementById('transOperView').classList.toggle('hidden', tab !== 'operacion');
+  document.getElementById('transHistView').classList.toggle('hidden', tab !== 'historial');
+  if (tab === 'historial') renderTransHistorial();
+}
+
+function toggleAccordion(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function renderPlcLeds() {
+  let abnormal = false;
+  const grid = document.getElementById('plcLedsGrid');
+  grid.innerHTML = PLC_LEDS.map(l => {
+    const val = plcLedState[l.name];
+    const isNormal = val === l.normal;
+    if (!isNormal) abnormal = true;
+    return `
+      <div class="${l.blink ? 'blink-box' : ''}" style="background:var(--bg-input); border:1px solid ${isNormal ? 'var(--border)' : 'var(--danger)'}; padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>${l.name} ${l.blink ? '🔆' : ''}</strong>
+          <div style="font-size:0.7rem; color:var(--text-muted);">Normal: ${l.normal}</div>
+        </div>
+        <div class="pill-group">
+          <button type="button" class="pill-btn ${val==='SÍ' ? (l.normal==='SÍ'?'active-ok':'active-danger') : ''}" onclick="setPlcLed('${l.name}','SÍ')">SÍ</button>
+          <button type="button" class="pill-btn ${val==='NO' ? (l.normal==='NO'?'active-ok':'active-danger') : ''}" onclick="setPlcLed('${l.name}','NO')">NO</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('plcResetBlock').classList.toggle('hidden', !abnormal);
+}
+
+function setPlcLed(name, val) {
+  plcLedState[name] = val;
+  renderPlcLeds();
+}
+
+function checkTrafoAlert(prefix) {
+  const nivel = document.getElementById(`${prefix}Nivel`).value;
+  const temp = document.getElementById(`${prefix}Temp`).value;
+  const fuga = document.getElementById(`${prefix}Fuga`).value;
+  const hasAlert = (nivel === 'Mal' || temp === 'Mal' || fuga === 'SÍ');
+  document.getElementById(`${prefix}EstadoWrap`).classList.toggle('hidden', !hasAlert);
+}
+
+function updateTbLocks() {
+  const redNorm = document.getElementById('tbRedNormal').value === "SÍ";
+  const dispT1 = document.getElementById('tbDispT1').value === "SÍ";
+  const dispT2 = document.getElementById('tbDispT2').value === "SÍ";
+
+  const redEmerg = document.getElementById('tbRedEmerg').value === "SÍ";
+  const dispG1 = document.getElementById('tbDispG1').value === "SÍ";
+  const dispG2 = document.getElementById('tbDispG2').value === "SÍ";
+
+  const allowT1 = redNorm && dispT1;
+  const allowT2 = redNorm && dispT2;
+  const allowG1 = redEmerg && dispG1;
+  const allowG2 = redEmerg && dispG2;
+
+  const s1 = document.getElementById('tbInt1Source');
+  const s2 = document.getElementById('tbInt2Source');
+
+  s1.querySelector('option[value="T1"]').disabled = !allowT1;
+  s1.querySelector('option[value="G1"]').disabled = !allowG1;
+  if ((!allowT1 && s1.value === "T1") || (!allowG1 && s1.value === "G1")) s1.value = "Ninguno";
+
+  s2.querySelector('option[value="T2"]').disabled = !allowT2;
+  s2.querySelector('option[value="G2"]').disabled = !allowG2;
+  if ((!allowT2 && s2.value === "T2") || (!allowG2 && s2.value === "G2")) s2.value = "Ninguno";
+
+  updateTbCurrentFields();
+}
+
+function updateTbCurrentFields() {
+  const v1 = document.getElementById('tbInt1Source').value;
+  const v2 = document.getElementById('tbInt2Source').value;
+  document.getElementById('tbInt1Currents').classList.toggle('hidden', v1 === "Ninguno");
+  document.getElementById('tbInt2Currents').classList.toggle('hidden', v2 === "Ninguno");
+}
+
+function setNowTime(inputId) {
+  document.getElementById(inputId).value = new Date().toTimeString().slice(0,5);
+}
+
+async function saveTransferenciaB() {
+  const ops = getSelectedOperarios('transB');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const fechaVal = document.getElementById('tbFecha').value;
+  const horaLecVal = document.getElementById('tbHoraLectura').value;
+  const obsVal = document.getElementById('tbObs').value;
+
+  const i1 = document.getElementById('tbInt1Source').value;
+  const i2 = document.getElementById('tbInt2Source').value;
+  const c1 = i1 === 'Ninguno' ? 'Ninguno' : `${i1} (L1:${document.getElementById('tbI1L1').value||0}A)`;
+  const c2 = i2 === 'Ninguno' ? 'Ninguno' : `${i2} (L1:${document.getElementById('tbI2L1').value||0}A)`;
+
+  const t1AlertWrap = !document.getElementById('t1EstadoWrap').classList.contains('hidden');
+  const t2AlertWrap = !document.getElementById('t2EstadoWrap').classList.contains('hidden');
+  const t1EstadoAlerta = t1AlertWrap ? document.getElementById('t1Estado').value : "";
+  const t2EstadoAlerta = t2AlertWrap ? document.getElementById('t2Estado').value : "";
+
+  const t1Alert = t1EstadoAlerta ? ` [${t1EstadoAlerta}]` : '';
+  const t2Alert = t2EstadoAlerta ? ` [${t2EstadoAlerta}]` : '';
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Transferencias",
+    subtipo: "SubEstación - Transf. B",
+    fecha: new Date().toLocaleString('es-AR'),
+    detalle: `T1:${document.getElementById('t1Nivel').value}${t1Alert} | T2:${document.getElementById('t2Nivel').value}${t2Alert} | Int1:${c1} | Int2:${c2}`,
+    obs: obsVal,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "transferencia_b",
+    fecha: fechaVal,
+    horaLectura: horaLecVal,
+    plcLeds: { ...plcLedState },
+    plcResetDone: document.getElementById('plcResetDone').checked,
+    t1: {
+      nivel: document.getElementById('t1Nivel').value,
+      temp: document.getElementById('t1Temp').value,
+      fuga: document.getElementById('t1Fuga').value,
+      estadoAlerta: t1EstadoAlerta
+    },
+    t2: {
+      nivel: document.getElementById('t2Nivel').value,
+      temp: document.getElementById('t2Temp').value,
+      fuga: document.getElementById('t2Fuga').value,
+      estadoAlerta: t2EstadoAlerta
+    },
+    disponibilidad: {
+      redNormal: document.getElementById('tbRedNormal').value,
+      t1: document.getElementById('tbDispT1').value,
+      t2: document.getElementById('tbDispT2').value,
+      redEmerg: document.getElementById('tbRedEmerg').value,
+      g1: document.getElementById('tbDispG1').value,
+      g2: document.getElementById('tbDispG2').value
+    },
+    interruptor1: {
+      fuente: i1,
+      l1: document.getElementById('tbI1L1').value,
+      l2: document.getElementById('tbI1L2').value,
+      l3: document.getElementById('tbI1L3').value,
+      ne: document.getElementById('tbI1Ne').value
+    },
+    interruptor2: {
+      fuente: i2,
+      l1: document.getElementById('tbI2L1').value,
+      l2: document.getElementById('tbI2L2').value,
+      l3: document.getElementById('tbI2L3').value,
+      ne: document.getElementById('tbI2Ne').value
+    },
+    obs: obsVal,
+    operarios: ops
+  });
+
+  resetModuleForm('trans_b');
+  renderTransHistorial();
+  alert("✅ Registro SubEstación - Transferencia B guardado y enviado a Google Sheets.");
+}
+
+async function saveTransferenciaA() {
+  const ops = getSelectedOperarios('transA');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const fechaVal = document.getElementById('taFecha').value;
+  const horaVal = document.getElementById('taHora').value;
+  const obsVal = document.getElementById('taObs').value;
+
+  const v = document.getElementById('taTension').value;
+  const a = document.getElementById('taCorriente').value;
+  const kw = document.getElementById('taPotencia').value;
+  const q1 = document.getElementById('taQ1Estado').value;
+  const q2 = document.getElementById('taQ2Estado').value;
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Transferencias",
+    subtipo: "Transferencia A",
+    fecha: new Date().toLocaleString('es-AR'),
+    detalle: `${v || '-'}V / ${a || '-'}A / ${kw || '-'}kW | Q1:${q1} | Q2:${q2} | Sel:${document.getElementById('taSelTransf').value}`,
+    obs: obsVal,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "transferencia_a",
+    fecha: fechaVal,
+    hora: horaVal,
+    medicion: {
+      tension: v,
+      corriente: a,
+      potencia: kw
+    },
+    q1: {
+      estado: q1,
+      falla: document.getElementById('taQ1Falla').checked,
+      cargado: document.getElementById('taQ1Cargado').checked
+    },
+    q2: {
+      estado: q2,
+      falla: document.getElementById('taQ2Falla').checked,
+      cargado: document.getElementById('taQ2Cargado').checked
+    },
+    selectoras: {
+      transferencia: document.getElementById('taSelTransf').value,
+      retransferencia: document.getElementById('taSelRetransf').value,
+      grupo: document.getElementById('taSelGrupo').value
+    },
+    flags: {
+      alarmaGrupo: document.getElementById('taAlarmaGrupo').checked,
+      demandaGrupo: document.getElementById('taDemandaGrupo').checked,
+      reset: document.getElementById('taReset').checked
+    },
+    obs: obsVal,
+    operarios: ops
+  });
+
+  resetModuleForm('trans_a');
+  renderTransHistorial();
+  alert("✅ Registro Transferencia A guardado y enviado a Google Sheets.");
+}
+
+function renderTransHistorial() {
+  const list = appDB.registros.filter(r => r.modulo === "Transferencias");
+  document.getElementById('transHistTable').innerHTML = buildHistoryTableHTML(list);
+}
+
+function initUps() {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0,5);
+  document.getElementById('upsFecha').value = today;
+  document.getElementById('upsHora').value = nowTime;
+
+  renderOperariosWidget('opContainerUps', 'ups');
+  renderUpsReminders();
+  renderUpsForm();
+  renderUpsHistorial();
+  renderUpsLcd();
+}
+
+function switchUpsTab(tab) {
+  document.getElementById('tabUpsInsp').classList.toggle('active', tab === 'inspeccion');
+  document.getElementById('tabUpsReg').classList.toggle('active', tab === 'registros');
+  document.getElementById('tabUpsLcd').classList.toggle('active', tab === 'lcd');
+
+  document.getElementById('upsInspView').classList.toggle('hidden', tab !== 'inspeccion');
+  document.getElementById('upsRegView').classList.toggle('hidden', tab !== 'registros');
+  document.getElementById('upsLcdView').classList.toggle('hidden', tab !== 'lcd');
+
+  if (tab === 'registros') renderUpsHistorial();
+  if (tab === 'lcd') renderUpsLcd();
+}
+
+function syncUpsSheetsSim() {
+  alert("☁️ Sincronización completada: estados de turnos actualizados.");
+  renderUpsReminders();
+}
+
+function isUpsSalaDueToday(salaKey) {
+  const now = new Date();
+  const day = now.getDay();
+  const mins = now.getHours() * 60 + now.getMinutes();
+
+  const startYear = new Date(now.getFullYear(), 0, 1);
+  const weekNum = Math.ceil((((now - startYear) / 86400000) + startYear.getDay() + 1) / 7);
+
+  if (salaKey === 'A' || salaKey === 'B') {
+    const isWknd = (day === 0 || day === 6);
+    if (isWknd) return mins >= 12 * 60;
+    return mins >= 7 * 60;
+  }
+  if (salaKey === 'D') {
+    return (weekNum % 2 === 0) && day === 3 && mins >= 7 * 60;
+  }
+  if (salaKey === 'E') {
+    return (weekNum % 2 === 0) && day === 4 && mins >= 7 * 60;
+  }
+  return false;
+}
+
+function renderUpsReminders() {
+  const todayKey = new Date().toISOString().split('T')[0];
+  const grid = document.getElementById('upsReminderGrid');
+  let anyPending = false;
+
+  grid.innerHTML = Object.keys(UPS_SALAS).map(k => {
+    const s = UPS_SALAS[k];
+    const done = !!appDB.upsCompletedSlots[`${todayKey}_${k}`];
+    const due = isUpsSalaDueToday(k) && !done;
+    if (due) anyPending = true;
+
+    return `
+      <div style="background:var(--bg-elevated); border:1px solid ${due ? 'var(--danger)' : 'var(--border)'}; border-radius:10px; padding:12px; cursor:pointer;" onclick="selectUpsSalaCard('${k}')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--accent);">${s.name}</strong>
+          ${done ? '<span class="dot-green"></span>' : (due ? '<span class="blink-red"></span>' : '<span class="dot-gray"></span>')}
+        </div>
+        <div style="font-size:0.8rem; margin:4px 0; font-weight:600;">${s.labelUnits}</div>
+        <div style="font-size:0.72rem; color:var(--text-muted);">${s.scheduleText}</div>
+        <div style="margin-top:6px;">
+          <span class="badge ${done ? 'badge-ok' : (due ? 'badge-danger' : 'badge-accent')}">
+            ${done ? '✔ Completado Hoy' : (due ? '⚠️ Pendiente Ahora' : 'Programado')}
+          </span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const customActiveUps = (appDB.customReminders || []).some(r => r.modulo === "UPS Edificio B" && r.activo);
+  document.getElementById('navDotUps').classList.toggle('hidden', !(anyPending || customActiveUps));
+}
+
+function selectUpsSalaCard(k) {
+  document.getElementById('upsSalaSelect').value = k;
+  document.getElementById('upsTipoSelect').value = 'diario';
+  renderUpsForm();
+}
+
+function renderUpsForm() {
+  const salaKey = document.getElementById('upsSalaSelect').value;
+  const tipo = document.getElementById('upsTipoSelect').value;
+  const sala = UPS_SALAS[salaKey];
+  const container = document.getElementById('upsDynamicForm');
+
+  if (tipo === 'diario') {
+    let html = `<h4 style="color:var(--accent); margin-bottom:10px;">Recorrido Diario — ${sala.name} (${sala.labelUnits})</h4><div class="grid-2">`;
+    sala.units.forEach(uNum => {
+      const uCode = `UPS #${String(uNum).padStart(2,'0')}`;
+      html += `
+        <div style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:12px;">
+          <strong>${uCode}</strong>
+          <div class="grid-3" style="margin-top:8px;">
+            <div>
+              <label class="field-label">Estado Operativo</label>
+              <select id="upsD_est_${uNum}">
+                <option>Funcionando</option>
+                <option>Fuera de Servicio</option>
+                <option>Error / Anormalidad</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Evaluación</label>
+              <select id="upsD_eval_${uNum}"><option>Ok</option><option>No Normal</option></select>
+            </div>
+            <div>
+              <label class="field-label">LED / LCD</label>
+              <select id="upsD_led_${uNum}"><option>Normal</option><option>Battery</option><option>Bypass</option><option>Fault</option></select>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <input type="text" id="upsD_obs_${uNum}" placeholder="Observación ${uCode}...">
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  } else if (tipo === 'periodico') {
+    let html = `<h4 style="color:var(--accent); margin-bottom:10px;">Mediciones Periódicas — ${sala.name} (${sala.labelUnits})</h4>`;
+    sala.units.forEach(uNum => {
+      const uCode = `UPS #${String(uNum).padStart(2,'0')}`;
+      html += `
+        <div style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <strong style="color:var(--accent);">${uCode}</strong>
+          <div class="grid-4" style="margin-top:8px;">
+            <div><label class="field-label">Estado</label><select id="upsP_est_${uNum}"><option>Funcionando</option><option>Fuera de Servicio</option><option>Error / Anormalidad</option></select></div>
+            <div><label class="field-label">Salida W</label><input type="number" id="upsP_w_${uNum}" placeholder="W"></div>
+            <div><label class="field-label">Salida VA</label><input type="number" id="upsP_va_${uNum}" placeholder="VA"></div>
+            <div><label class="field-label">Salida A</label><input type="number" step="0.1" id="upsP_a_${uNum}" placeholder="A"></div>
+            <div><label class="field-label">SALIDA %</label><input type="number" id="upsP_pct_${uNum}" placeholder="%"></div>
+            <div><label class="field-label">Salida V</label><input type="number" id="upsP_vout_${uNum}" placeholder="220"></div>
+            <div><label class="field-label">Entrada V</label><input type="number" id="upsP_vin_${uNum}" placeholder="220"></div>
+            <div><label class="field-label">Entrada Hz</label><input type="number" step="0.1" id="upsP_hz_${uNum}" placeholder="50.0"></div>
+            <div><label class="field-label">Batería V</label><input type="number" step="0.1" id="upsP_vbat_${uNum}" placeholder="240"></div>
+            <div><label class="field-label">Batería %</label><input type="number" id="upsP_pbat_${uNum}" placeholder="100"></div>
+            <div><label class="field-label">Bus-DC (V)</label><input type="number" id="upsP_bus_${uNum}" placeholder="360"></div>
+            <div><label class="field-label">Temp (°C)</label><input type="number" id="upsP_temp_${uNum}" placeholder="24"></div>
+            <div><label class="field-label">Autonomía (min)</label><input type="number" id="upsP_aut_${uNum}" placeholder="45"></div>
+            <div style="grid-column: span 3;"><label class="field-label">Observaciones</label><input type="text" id="upsP_obs_${uNum}" placeholder="Observación técnica..."></div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  } else {
+    let options = sala.units.map(uNum => `<option>UPS #${String(uNum).padStart(2,'0')}</option>`).join('');
+    container.innerHTML = `
+      <div style="background:var(--bg-elevated); border:1px solid var(--danger); border-radius:10px; padding:14px;">
+        <h4 style="color:#f87171; margin-bottom:10px;">🚨 Reporte de Evento Crítico / Alarma UPS</h4>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">UPS Individual Afectada</label>
+            <select id="upsA_unit">${options}</select>
+          </div>
+          <div>
+            <label class="field-label">Lectura de Eventos en Display</label>
+            <input type="text" id="upsA_event" placeholder="Ej: Inverter Overload / Battery Low / Bypass Active">
+          </div>
+        </div>
+        <label class="field-label">Matriz de Acciones y Verificaciones (12 Puntos)</label>
+        <div class="grid-3" style="margin-bottom:12px;">
+          ${UPS_ALARM_ACTIONS.map(act => `
+            <label class="chip-check"><input type="checkbox" name="upsAlarmActs" value="${act}"> ${act}</label>
+          `).join('')}
+        </div>
+        <label class="field-label">Observaciones Complementarias</label>
+        <textarea id="upsA_obs" rows="2" placeholder="Detalle del evento y estado final..."></textarea>
+      </div>
+    `;
+  }
+}
+
+async function saveUpsControl() {
+  const ops = getSelectedOperarios('ups');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const salaKey = document.getElementById('upsSalaSelect').value;
+  const tipo = document.getElementById('upsTipoSelect').value;
+  const sala = UPS_SALAS[salaKey];
+  const fechaVal = document.getElementById('upsFecha').value;
+  const horaVal = document.getElementById('upsHora').value;
+  const todayKey = new Date().toISOString().split('T')[0];
+
+  let detalle = "";
+  let obs = "";
+  let lecturasPayload = [];
+
+  if (tipo === 'diario') {
+    appDB.upsCompletedSlots[`${todayKey}_${salaKey}`] = true;
+    let nov = [];
+    sala.units.forEach(uNum => {
+      const uCode = `UPS #${String(uNum).padStart(2,'0')}`;
+      const est = document.getElementById(`upsD_est_${uNum}`).value;
+      const ev = document.getElementById(`upsD_eval_${uNum}`).value;
+      const led = document.getElementById(`upsD_led_${uNum}`).value;
+      const uObs = document.getElementById(`upsD_obs_${uNum}`).value;
+      if (est !== 'Funcionando' || led !== 'Normal') nov.push(`${uCode}: ${est} (${led})`);
+      lecturasPayload.push({
+        unidad: uCode,
+        estado: est,
+        evaluacion: ev,
+        ledLcd: led,
+        obs: uObs
+      });
+    });
+    detalle = `${sala.name} (${sala.units.length} UPS) — ${nov.length === 0 ? 'Todas Normal' : nov.join('; ')}`;
+  } else if (tipo === 'periodico') {
+    sala.units.forEach(uNum => {
+      const uCode = `UPS #${String(uNum).padStart(2,'0')}`;
+      lecturasPayload.push({
+        unidad: uCode,
+        estado: document.getElementById(`upsP_est_${uNum}`).value,
+        salidaW: document.getElementById(`upsP_w_${uNum}`).value,
+        salidaVA: document.getElementById(`upsP_va_${uNum}`).value,
+        salidaA: document.getElementById(`upsP_a_${uNum}`).value,
+        salidaPct: document.getElementById(`upsP_pct_${uNum}`).value,
+        salidaV: document.getElementById(`upsP_vout_${uNum}`).value,
+        entradaV: document.getElementById(`upsP_vin_${uNum}`).value,
+        entradaHz: document.getElementById(`upsP_hz_${uNum}`).value,
+        bateriaV: document.getElementById(`upsP_vbat_${uNum}`).value,
+        bateriaPct: document.getElementById(`upsP_pbat_${uNum}`).value,
+        busDcV: document.getElementById(`upsP_bus_${uNum}`).value,
+        tempC: document.getElementById(`upsP_temp_${uNum}`).value,
+        autonomiaMin: document.getElementById(`upsP_aut_${uNum}`).value,
+        obs: document.getElementById(`upsP_obs_${uNum}`).value
+      });
+    });
+    detalle = `${sala.name} — Mediciones periódicas registradas (${sala.labelUnits})`;
+  } else {
+    const unit = document.getElementById('upsA_unit').value;
+    const ev = document.getElementById('upsA_event').value;
+    const actsChecked = Array.from(document.querySelectorAll('input[name="upsAlarmActs"]:checked')).map(c => c.value);
+    obs = document.getElementById('upsA_obs').value;
+    detalle = `ALARMA ${unit} | Evento: ${ev} | Acciones verificadas: ${actsChecked.length}/12`;
+    lecturasPayload.push({
+      unidad: unit,
+      eventoDisplay: ev,
+      accionesAlarma: actsChecked,
+      obs: obs
+    });
+  }
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "UPS Edificio B",
+    subtipo: tipo.toUpperCase(),
+    fecha: `${fechaVal} ${horaVal}`,
+    detalle: detalle,
+    obs: obs,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "ups_control",
+    fecha: fechaVal,
+    hora: horaVal,
+    salaKey: salaKey,
+    salaNombre: sala.name,
+    tipoInspeccion: tipo,
+    lecturas: lecturasPayload,
+    obs: obs,
+    operarios: ops
+  });
+
+  resetModuleForm('ups');
+  renderUpsReminders();
+  renderUpsHistorial();
+  alert("✅ Control UPS guardado y enviado a Google Sheets.");
+}
+
+function renderUpsHistorial() {
+  const list = appDB.registros.filter(r => r.modulo === "UPS Edificio B");
+  document.getElementById('upsHistTable').innerHTML = buildHistoryTableHTML(list);
+}
+
+function renderUpsLcd() {
+  let html = "";
+  Object.keys(UPS_SALAS).forEach(k => {
+    const s = UPS_SALAS[k];
+    s.units.forEach(uNum => {
+      html += `
+        <div style="background:#071324; border:1px solid #1d4ed8; border-radius:8px; padding:10px; font-family:monospace;">
+          <div style="display:flex; justify-content:space-between; color:#60a5fa; font-weight:700;">
+            <span>UPS #${String(uNum).padStart(2,'0')}</span>
+            <span style="color:#34d399;">● ONLINE</span>
+          </div>
+          <div style="font-size:0.75rem; color:#93c5fd; margin-top:4px;">IN: 220V 50Hz | OUT: 220V</div>
+          <div style="font-size:0.72rem; color:#64748b;">${s.name}</div>
+        </div>
+      `;
+    });
+  });
+  document.getElementById('upsLcdGrid').innerHTML = html;
+}
+
+function initTableros() {
+  const today = new Date().toISOString().split('T')[0];
+  const nowTime = new Date().toTimeString().slice(0,5);
+  document.getElementById('thFecha').value = today;
+  document.getElementById('thHora').value = nowTime;
+
+  if (appDB.thLightMode && document.body.classList.contains('theme-tableros')) {
+    document.body.classList.add('light-mode');
+  }
+  renderOperariosWidget('opContainerTh', 'th');
+  renderThSalasCards();
+  renderThProcedureForm();
+  renderThHistorial();
+}
+
+function toggleTablerosTheme() {
+  appDB.thLightMode = !appDB.thLightMode;
+  document.body.classList.toggle('light-mode', appDB.thLightMode);
+  saveDB();
+}
+
+function switchThTab(tab) {
+  document.getElementById('tabThSalas').classList.toggle('active', tab === 'salas');
+  document.getElementById('tabThHist').classList.toggle('active', tab === 'historial');
+  document.getElementById('thSalasView').classList.toggle('hidden', tab !== 'salas');
+  document.getElementById('thHistView').classList.toggle('hidden', tab !== 'historial');
+  if (tab === 'historial') renderThHistorial();
+}
+
+function quickUtprEmergency() {
+  document.getElementById('thSalaSelect').value = 'utpr';
+  document.getElementById('thProcSelect').value = 'emergencia';
+  switchThTab('salas');
+  renderThProcedureForm();
+}
+
+function getThSalaStatus(salaKey) {
+  const sala = TH_SALAS[salaKey];
+  const now = new Date();
+  const todayIso = now.toISOString().split('T')[0];
+  const todayStr = now.toLocaleDateString('es-AR');
+  const day = now.getDay();
+
+  const doneToday = appDB.registros.some(r =>
+    r.modulo === "Tableros TH" &&
+    r.salaKey === salaKey &&
+    (r.fecha.startsWith(todayIso) || r.fecha.startsWith(todayStr))
+  );
+  if (doneToday) return "green";
+
+  const startYear = new Date(now.getFullYear(), 0, 1);
+  const weekNum = Math.ceil((((now - startYear) / 86400000) + startYear.getDay() + 1) / 7);
+  const isDueDay = sala.days.includes(day) && (!sala.biweekly || weekNum % 2 === 0);
+
+  return isDueDay ? "red" : "gray";
+}
+
+function renderThSalasCards() {
+  const grid = document.getElementById('thSalasGrid');
+  let anyRed = false;
+
+  grid.innerHTML = Object.keys(TH_SALAS).map(k => {
+    const s = TH_SALAS[k];
+    const st = getThSalaStatus(k);
+    if (st === "red") anyRed = true;
+    const dotClass = st === "red" ? "blink-red" : (st === "green" ? "dot-green" : "dot-gray");
+    const label = st === "red" ? "Pendiente Hoy" : (st === "green" ? "Realizado Hoy" : "Sin control hoy");
+
+    return `
+      <div style="background:var(--bg-elevated); border:1px solid ${st === 'red' ? 'var(--danger)' : 'var(--border)'}; border-radius:10px; padding:12px; cursor:pointer;" onclick="selectThSalaCard('${k}')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--accent);">${s.name}</strong>
+          <span class="${dotClass}"></span>
+        </div>
+        <div style="font-size:0.8rem; margin:4px 0;">TH: ${s.ths.map(n => '#'+String(n).padStart(2,'0')).join(', ')}</div>
+        <div style="font-size:0.73rem; color:var(--text-muted);">${s.freq}</div>
+        <div style="margin-top:6px;"><span class="badge ${st==='green'?'badge-ok':(st==='red'?'badge-danger':'badge-accent')}">${label}</span></div>
+      </div>
+    `;
+  }).join('');
+
+  const customActiveTh = (appDB.customReminders || []).some(r => r.modulo === "Tableros TH" && r.activo);
+  document.getElementById('navDotTh').classList.toggle('hidden', !(anyRed || customActiveTh));
+}
+
+function selectThSalaCard(k) {
+  document.getElementById('thSalaSelect').value = k;
+  renderThProcedureForm();
+}
+
+const TH_PILOTOS = ["U.Normal", "U.Alternativa", "U.Principal", "U.Circuito A", "U.Circuito B", "U.Circuito C", "U.Circuito D", "U.Circuito E"];
+
+function renderThProcedureForm() {
+  const salaKey = document.getElementById('thSalaSelect').value;
+  const proc = document.getElementById('thProcSelect').value;
+  const sala = TH_SALAS[salaKey];
+  const body = document.getElementById('thProcedureBody');
+
+  if (proc === 'emergencia') {
+    body.innerHTML = `
+      <div style="background:var(--bg-elevated); border:1px solid var(--danger); border-radius:10px; padding:14px;">
+        <h4 style="color:#f87171; margin-bottom:10px;">🚨 Emergencia / Alarma — ${sala.name}</h4>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">TH Individual Afectado</label>
+            <select id="thEm_unit">${sala.ths.map(n => `<option>TH #${String(n).padStart(2,'0')}</option>`).join('')}</select>
+          </div>
+          <div>
+            <label class="field-label">Tensión de Entrada</label>
+            <select id="thEm_vin"><option>Normal (220V)</option><option>Baja Tensión</option><option>Sin Tensión</option></select>
+          </div>
+          <div>
+            <label class="field-label">LED Rojos Monitor</label>
+            <select id="thEm_leds"><option>Ninguno</option><option>Fallo Trafo</option><option>Sobretensión</option><option>Ambos</option></select>
+          </div>
+        </div>
+
+        <label class="field-label">Protocolo Apertura Secuencial ITM por Circuito (Detección de Fuga)</label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          ${['Circuito A', 'Circuito B', 'Circuito C', 'Circuito D', 'Circuito E'].map(c => `
+            <label class="chip-check"><input type="checkbox" name="thEmItm" value="${c}"> Probado ${c}</label>
+          `).join('')}
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><label class="field-label">Detalle Equipo Defectuoso</label><input type="text" id="thEm_equipo" placeholder="Ej: Bomba infusión cama 3 / Bisturí..."></div>
+          <div><label class="field-label">Estado Alimentaciones</label><input type="text" id="thEm_alim" placeholder="Normal / Alternativa OK"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <label class="chip-check"><input type="checkbox" id="thEm_reset"> 🔄 Resetear Monitor</label>
+          <label class="chip-check"><input type="checkbox" id="thEm_operativo"> ✅ Queda Operativo</label>
+          <label class="chip-check"><input type="checkbox" id="thEm_fuera"> ⛔ Queda Fuera de Servicio</label>
+        </div>
+
+        <label class="field-label">Observaciones de Emergencia</label>
+        <textarea id="thEm_obs" rows="2"></textarea>
+      </div>
+    `;
+  } else if (proc === 'checklist') {
+    body.innerHTML = `
+      <div class="note-banner">⚠️ NOTA: SI HAY ALARMA LEVE, VERIFICAR EQUIPOS CONECTADOS</div>
+    ` + sala.ths.map(n => {
+      const code = `TH #${String(n).padStart(2,'0')}`;
+      return `
+        <div style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <div style="margin-bottom:8px;">
+            <strong style="color:var(--accent);">${code} — ${sala.name}</strong>
+          </div>
+          <div class="grid-4" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label">Estado Operativo</label>
+              <select id="thCk_est_${n}"><option>Funcionando</option><option>Alerta</option><option>Fuera de Servicio</option></select>
+            </div>
+            <div>
+              <label class="field-label">Monitor Aislación</label>
+              <select id="thCk_mon_${n}">
+                <option value="SI">SI</option>
+                <option value="NO">NO</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Posición Selectora</label>
+              <select id="thCk_sel_${n}"><option>Automático</option><option>Normal</option><option>Alternativa</option></select>
+            </div>
+            <div>
+              <label class="field-label">Valor en Display</label>
+              <input type="text" id="thCk_disp_${n}" placeholder="Ej: >100 kΩ / 0.4 mA">
+            </div>
+          </div>
+          <label class="field-label">8 Indicadores Luminosos</label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            ${TH_PILOTOS.map(p => `
+              <label class="chip-check"><input type="checkbox" class="th-pilot-${n}" value="${p}" checked> ${p}</label>
+            `).join('')}
+          </div>
+          <div class="grid-2">
+            <label class="chip-check"><input type="checkbox" id="thCk_testL_${n}" checked> 💡 Prueba de Luces OK</label>
+            <input type="text" id="thCk_obs_${n}" placeholder="Observación ${code}...">
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    body.innerHTML = `
+      <div class="note-banner">⚠️ NOTA: SI HAY ALARMA LEVE, VERIFICAR EQUIPOS CONECTADOS</div>
+    ` + sala.ths.map(n => {
+      const code = `TH #${String(n).padStart(2,'0')}`;
+      return `
+        <div style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="color:var(--accent);">${code} — Control Monitor de Aislación</strong>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-secondary btn-sm"
+                onmousedown="startHoldTest(${n})" onmouseup="endHoldTest(${n})"
+                ontouchstart="startHoldTest(${n})" ontouchend="endHoldTest(${n})">
+                🔘 Mantener "Test" (<span id="thHold_${n}">0.0s</span>)
+              </button>
+              <select id="thCt_testRes_${n}" style="width:auto; padding:6px;">
+                <option value="OK">Test OK</option>
+                <option value="Error">Test Error</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-4" style="margin-bottom:8px;">
+            <div><label class="field-label">Estado</label><select id="thCt_est_${n}"><option>Funcionando</option><option>Alerta</option><option>Fuera de Servicio</option></select></div>
+            <div><label class="field-label">Monitor Aislación</label><select id="thCt_mon_${n}"><option value="SI">SI</option><option value="NO">NO</option></select></div>
+            <div><label class="field-label">U12 (V)</label><input type="number" id="thCt_u12_${n}" placeholder="220"></div>
+            <div><label class="field-label">U1E (V)</label><input type="number" id="thCt_u1e_${n}" placeholder="110"></div>
+            <div><label class="field-label">U2E (V)</label><input type="number" id="thCt_u2e_${n}" placeholder="110"></div>
+            <div><label class="field-label">Z (kΩ)</label><input type="number" id="thCt_z_${n}" placeholder="120"></div>
+            <div><label class="field-label">C (µF)</label><input type="number" step="0.01" id="thCt_c_${n}" placeholder="0.05"></div>
+            <div><label class="field-label">Temp (°C)</label><input type="number" id="thCt_t_${n}" placeholder="32"></div>
+            <div><label class="field-label">Valor mA / Mensaje</label><input type="text" id="thCt_ma_${n}" placeholder="0.3 mA / OK"></div>
+          </div>
+          <div class="grid-3">
+            <div><label class="field-label">Selectora</label><select id="thCt_sel_${n}"><option>Automático</option><option>Normal</option><option>Alternativa</option></select></div>
+            <div style="display:flex; align-items:end;"><label class="chip-check"><input type="checkbox" id="thCt_luces_${n}" checked> 💡 Prueba de Luces OK</label></div>
+            <div><label class="field-label">Observación</label><input type="text" id="thCt_obs_${n}" placeholder="Observación ${code}..."></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+let holdTimers = {};
+function startHoldTest(n) {
+  let t = 0;
+  clearInterval(holdTimers[n]);
+  holdTimers[n] = setInterval(() => {
+    t += 0.1;
+    const el = document.getElementById(`thHold_${n}`);
+    if (el) el.textContent = t.toFixed(1) + "s";
+  }, 100);
+}
+function endHoldTest(n) {
+  clearInterval(holdTimers[n]);
+}
+
+async function saveThRegistro() {
+  const ops = getSelectedOperarios('th');
+  if (ops.length === 0) { alert("Seleccione al menos un operario."); return; }
+
+  const salaKey = document.getElementById('thSalaSelect').value;
+  const proc = document.getElementById('thProcSelect').value;
+  const sala = TH_SALAS[salaKey];
+  const fechaVal = document.getElementById('thFecha').value;
+  const horaVal = document.getElementById('thHora').value;
+
+  let detalle = "";
+  let obs = "";
+  let lecturasPayload = [];
+
+  if (proc === 'emergencia') {
+    const unit = document.getElementById('thEm_unit').value;
+    const vin = document.getElementById('thEm_vin').value;
+    const leds = document.getElementById('thEm_leds').value;
+    const itms = Array.from(document.querySelectorAll('input[name="thEmItm"]:checked')).map(c => c.value);
+    const eq = document.getElementById('thEm_equipo').value;
+    const alim = document.getElementById('thEm_alim').value;
+    const resetMon = document.getElementById('thEm_reset').checked;
+    const quedaOp = document.getElementById('thEm_operativo').checked;
+    const quedaFuera = document.getElementById('thEm_fuera').checked;
+    obs = document.getElementById('thEm_obs').value;
+
+    detalle = `EMERGENCIA ${sala.name} (${unit}) | Equipo: ${eq || "No especificado"} | Operativo: ${quedaOp ? 'SÍ' : 'NO'}`;
+    lecturasPayload.push({
+      unidad: unit,
+      tensionEntrada: vin,
+      ledsRojos: leds,
+      itmCircuitos: itms,
+      equipoDefectuoso: eq,
+      estadoAlimentaciones: alim,
+      resetMonitor: resetMon,
+      quedaOperativo: quedaOp,
+      quedaFueraServicio: quedaFuera,
+      obs: obs
+    });
+  } else if (proc === 'checklist') {
+    sala.ths.forEach(n => {
+      const code = `TH #${String(n).padStart(2,'0')}`;
+      const est = document.getElementById(`thCk_est_${n}`).value;
+      const mon = document.getElementById(`thCk_mon_${n}`).value;
+      const sel = document.getElementById(`thCk_sel_${n}`).value;
+      const disp = document.getElementById(`thCk_disp_${n}`).value;
+      const pilotosOk = Array.from(document.querySelectorAll(`.th-pilot-${n}:checked`)).map(c => c.value);
+      const lucesOk = document.getElementById(`thCk_testL_${n}`).checked;
+      const uObs = document.getElementById(`thCk_obs_${n}`).value;
+
+      lecturasPayload.push({
+        unidad: code,
+        estado: est,
+        monitorAislacion: mon,
+        selectora: sel,
+        valorDisplay: disp,
+        pilotosOk: pilotosOk,
+        pruebaLucesOk: lucesOk,
+        obs: uObs
+      });
+    });
+    const monSummary = lecturasPayload.map(x => `${x.unidad}: Mon=${x.monitorAislacion}`).join(', ');
+    detalle = `Check List ${sala.name} -> ${monSummary}`;
+  } else {
+    sala.ths.forEach(n => {
+      const code = `TH #${String(n).padStart(2,'0')}`;
+      const holdSpan = document.getElementById(`thHold_${n}`);
+      lecturasPayload.push({
+        unidad: code,
+        estado: document.getElementById(`thCt_est_${n}`).value,
+        monitorAislacion: document.getElementById(`thCt_mon_${n}`).value,
+        tiempoTestHold: holdSpan ? holdSpan.textContent : "",
+        resultadoTest: document.getElementById(`thCt_testRes_${n}`).value,
+        u12: document.getElementById(`thCt_u12_${n}`).value,
+        u1e: document.getElementById(`thCt_u1e_${n}`).value,
+        u2e: document.getElementById(`thCt_u2e_${n}`).value,
+        zKohm: document.getElementById(`thCt_z_${n}`).value,
+        cUf: document.getElementById(`thCt_c_${n}`).value,
+        tempC: document.getElementById(`thCt_t_${n}`).value,
+        valorMaMensaje: document.getElementById(`thCt_ma_${n}`).value,
+        selectora: document.getElementById(`thCt_sel_${n}`).value,
+        pruebaLucesOk: document.getElementById(`thCt_luces_${n}`).checked,
+        obs: document.getElementById(`thCt_obs_${n}`).value
+      });
+    });
+    const med = lecturasPayload.map(x => `${x.unidad}: Mon=${x.monitorAislacion}, Z=${x.zKohm||'-'}kΩ`).join(', ');
+    detalle = `Control Monitor ${sala.name} -> ${med}`;
+  }
+
+  appDB.registros.unshift({
+    id: Date.now(),
+    modulo: "Tableros TH",
+    salaKey: salaKey,
+    subtipo: proc.toUpperCase(),
+    fecha: `${fechaVal} ${horaVal}`,
+    detalle: detalle,
+    obs: obs,
+    operarios: ops
+  });
+  saveDB();
+
+  await sendToGoogleSheets({
+    controlType: "th_control",
+    fecha: fechaVal,
+    hora: horaVal,
+    salaKey: salaKey,
+    salaNombre: sala.name,
+    procedimiento: proc,
+    lecturas: lecturasPayload,
+    obs: obs,
+    operarios: ops
+  });
+
+  resetModuleForm('th');
+  renderThSalasCards();
+  renderThHistorial();
+  alert(`✅ Registro guardado y enviado a Google Sheets para ${sala.name}.`);
+}
+
+function renderThHistorial() {
+  const list = appDB.registros.filter(r => r.modulo === "Tableros TH");
+  document.getElementById('thHistTable').innerHTML = buildHistoryTableHTML(list);
+}
+
+function buildHistoryTableHTML(list) {
+  if (!list || list.length === 0) {
+    return `<p style="color:var(--text-muted); padding:14px;">No hay registros guardados en este módulo todavía.</p>`;
+  }
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha / Hora</th>
+          <th>Tipo</th>
+          <th>Detalle Técnico</th>
+          <th>Observaciones</th>
+          <th>Operarios</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(r => `
+          <tr>
+            <td style="white-space:nowrap;">${r.fecha}</td>
+            <td><span class="badge badge-accent">${r.subtipo}</span></td>
+            <td>${r.detalle}</td>
+            <td>${r.obs || '-'}</td>
+            <td>${(r.operarios || []).join(', ')}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function exportAllCSV() {
+  if (appDB.registros.length === 0) {
+    alert("No hay registros para exportar.");
+    return;
+  }
+  const headers = ["Fecha", "Modulo", "Subtipo", "Detalle", "Observaciones", "Operarios"];
+  const rows = appDB.registros.map(r => [
+    `"${r.fecha}"`,
+    `"${r.modulo}"`,
+    `"${r.subtipo}"`,
+    `"${(r.detalle || '').replace(/"/g, '""')}"`,
+    `"${(r.obs || '').replace(/"/g, '""')}"`,
+    `"${(r.operarios || []).join('; ')}"`
+  ].join(','));
+
+  const csvContent = "﻿" + [headers.join(','), ...rows].join('
+');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Electricidad_Control_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function refreshAllIndicators() {
+  renderGenReminderAndCards();
+  renderUpsReminders();
+  renderThSalasCards();
+  renderModuleReminderBanners();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initAscensores();
+  initGeneradores();
+  initTransferencias();
+  initUps();
+  initTableros();
+  renderModuleReminderBanners();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("Service Worker no registrado:", err);
+    });
+  });
+}
+</script>
+</body>
+</html>
