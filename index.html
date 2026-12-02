@@ -6,10 +6,12 @@
 <title>Electricidad Control — Hospital</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ElecControl">
-<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-title" content="Electricidad">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
 <style>
   :root {
     --bg-main: #0b0e14;
@@ -429,6 +431,7 @@
   .badge-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
   .badge-accent { background: var(--accent-soft); color: var(--accent); }
 
+  /* Acordeón */
   .accordion-item {
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -457,6 +460,7 @@
     display: block;
   }
 
+  /* Pill Toggles */
   .pill-group {
     display: flex;
     flex-wrap: wrap;
@@ -492,6 +496,7 @@
     border-color: var(--danger);
   }
 
+  /* Checkbox chips */
   .chip-check {
     display: inline-flex;
     align-items: center;
@@ -506,6 +511,7 @@
   }
   .chip-check input { width: auto; accent-color: var(--accent); }
 
+  /* Bloque Operarios Unificado */
   .operarios-box {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
@@ -534,6 +540,7 @@
   }
   .op-item input { width: auto; accent-color: var(--accent); }
 
+  /* Tabla Historial */
   .table-wrap {
     overflow-x: auto;
   }
@@ -579,6 +586,7 @@
     margin-bottom: 12px;
   }
 
+  /* Modal Recordatorios con Clave */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -626,6 +634,7 @@
 </head>
 <body class="theme-ascensores">
 
+<!-- HEADER PRINCIPAL -->
 <header class="top-bar">
   <div class="brand">
     <div class="brand-badge">⚡</div>
@@ -635,12 +644,15 @@
     </div>
   </div>
   <div class="header-right">
+    <button id="btnInstallPwa" class="btn btn-ok btn-sm hidden" onclick="installPwaApp()">📲 Instalar App</button>
+    <button id="btnSyncPending" class="btn btn-secondary btn-sm hidden" onclick="flushOfflineQueue()" title="Reenviar registros pendientes a Sheets">🔄 Pendientes (<span id="pendingQueueCount">0</span>)</button>
     <button class="btn btn-primary btn-sm" onclick="openReminderManager(null)">🔔 Recordatorios (Clave)</button>
     <button class="btn btn-secondary btn-sm" onclick="exportAllCSV()" title="Exportar historial a CSV">📥 CSV</button>
     <div class="live-clock" id="liveClock">--/--/---- --:--:--</div>
   </div>
 </header>
 
+<!-- NAVEGACIÓN DE LOS 5 MÓDULOS -->
 <nav class="module-nav">
   <button class="nav-btn active" data-mod="ascensores" onclick="switchModule('ascensores')">
     🛗 <span>1. Ascensores</span>
@@ -661,6 +673,9 @@
 
 <main class="container">
 
+  <!-- =========================================================
+       MÓDULO 1: ASCENSORES (OSCURA / LILA)
+  ========================================================== -->
   <section id="mod-ascensores" class="module-section active">
     <div class="card">
       <div class="card-header">
@@ -679,11 +694,13 @@
         <button id="btnAscHistorial" class="sub-tab" onclick="setAscMode('historial')">📋 Historial</button>
       </div>
 
+      <!-- Barra de bloqueo activo -->
       <div id="ascActiveBanner" class="alert-banner hidden">
         <span>🔒 <strong>Inspección en curso:</strong> El modo contrario está bloqueado hasta enviar o cancelar la ronda.</span>
         <button class="btn btn-danger btn-sm" onclick="cancelAscRonda()">✖ Cancelar Ronda</button>
       </div>
 
+      <!-- MODO 1A: CONTROL SIMPLE -->
       <div id="ascSimpleView">
         <div class="grid-2" style="margin-bottom:14px; background:var(--bg-elevated); padding:12px; border-radius:10px; border:1px solid var(--border);">
           <div>
@@ -709,6 +726,7 @@
         </div>
       </div>
 
+      <!-- MODO 1B: CONTROL COMPLETO -->
       <div id="ascCompletoView" class="hidden">
         <div class="grid-2" style="margin-bottom:14px;">
           <div>
@@ -736,12 +754,16 @@
         </div>
       </div>
 
+      <!-- HISTORIAL ASCENSORES -->
       <div id="ascHistorialView" class="hidden">
         <div class="table-wrap" id="ascHistTable"></div>
       </div>
     </div>
   </section>
 
+  <!-- =========================================================
+       MÓDULO 2: GENERADORES (OSCURA / AMARILLA)
+  ========================================================== -->
   <section id="mod-generadores" class="module-section">
     <div class="sub-tabs">
       <button id="tabGenNuevo" class="sub-tab active" onclick="switchGenTab('nuevo')">📝 Nuevo Registro</button>
@@ -752,6 +774,7 @@
     <div id="customRemBanner_Generadores" class="hidden"></div>
 
     <div id="genNuevoView">
+      <!-- Recordatorio Diario Control Rutinario -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">⏰ Recordatorio Diario — Control Rutinario</div>
@@ -760,8 +783,10 @@
         <div id="genReminderGrid" class="grid-3"></div>
       </div>
 
+      <!-- 3 Tarjetas Grandes Individuales de Equipos (Selector activo) -->
       <div class="grid-3" id="genCardsGrid"></div>
 
+      <!-- Formulario de Carga -->
       <div class="card" style="margin-top:14px;">
         <div class="card-header">
           <div class="card-title">⚙️ Carga de Parámetros — <span id="genSelectedTitle">G#1 (Perkins 1505 kVA)</span></div>
@@ -774,6 +799,7 @@
           </select>
         </div>
 
+        <!-- FLUJO PUNTO 2: CONTROL RUTINARIO -->
         <div id="genFlowRutinario">
           <div class="grid-3">
             <div><label class="field-label">Fecha</label><input type="date" id="genRutFecha"></div>
@@ -796,6 +822,7 @@
           </div>
         </div>
 
+        <!-- FLUJO PUNTO 1: PRUEBA PROGRAMADA / CORTE DE RED -->
         <div id="genFlowPrueba" class="hidden">
           <h4 style="color:var(--accent); margin-bottom:8px; font-size:0.9rem;">Datos Generales</h4>
           <div class="grid-4" style="margin-bottom:14px;">
@@ -847,6 +874,9 @@
     </div>
   </section>
 
+  <!-- =========================================================
+       MÓDULO 3: TRANSFERENCIAS (OSCURA / NARANJA)
+  ========================================================== -->
   <section id="mod-transferencias" class="module-section">
     <div class="sub-tabs">
       <button id="tabTransOper" class="sub-tab active" onclick="switchTransTab('operacion')">⚡ SubEstación & Transferencias</button>
@@ -857,12 +887,14 @@
     <div id="customRemBanner_Transferencias" class="hidden"></div>
 
     <div id="transOperView">
+      <!-- Acordeón: SubEstación - Transferencia B (3 Pasos) -->
       <div class="accordion-item open" id="accTransB">
         <div class="accordion-header" onclick="toggleAccordion('accTransB')">
           <span>🏭 SubEstación - Transferencia B (3 Pasos)</span>
           <span>▼</span>
         </div>
         <div class="accordion-body">
+          <!-- Paso 1: PLC Allen-Bradley -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 1: PLC Allen-Bradley (CompactLogix L36ERM)</div>
             <div class="grid-4" id="plcLedsGrid"></div>
@@ -877,6 +909,7 @@
             </div>
           </div>
 
+          <!-- Paso 2: Transformadores T1 y T2 -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 2: Transformadores T1 y T2</div>
             <div class="grid-2">
@@ -932,6 +965,7 @@
             </div>
           </div>
 
+          <!-- Paso 3: Transferencia B -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 3: Control de Alimentación y Lecturas Transferencia B</div>
             <div class="grid-3" style="margin-bottom:14px;">
@@ -980,6 +1014,7 @@
             </div>
 
             <div class="grid-2">
+              <!-- Interruptor 1 -->
               <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
                 <label class="field-label">Interruptor 1 (Fuente)</label>
                 <select id="tbInt1Source" onchange="updateTbCurrentFields()">
@@ -995,6 +1030,7 @@
                 </div>
               </div>
 
+              <!-- Interruptor 2 -->
               <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
                 <label class="field-label">Interruptor 2 (Fuente)</label>
                 <select id="tbInt2Source" onchange="updateTbCurrentFields()">
@@ -1031,6 +1067,7 @@
         </div>
       </div>
 
+      <!-- Acordeón: Transferencia A -->
       <div class="accordion-item" id="accTransA">
         <div class="accordion-header" onclick="toggleAccordion('accTransA')">
           <span>⚡ Transferencia A</span>
@@ -1100,6 +1137,7 @@
       </div>
     </div>
 
+    <!-- Pestaña Historial Transferencias -->
     <div id="transHistView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">📜 Historial de Transferencias y SubEstación</div></div>
@@ -1108,6 +1146,9 @@
     </div>
   </section>
 
+  <!-- =========================================================
+       MÓDULO 4: UPS EDIFICIO B (OSCURA / AZUL)
+  ========================================================== -->
   <section id="mod-ups" class="module-section">
     <div class="sub-tabs">
       <button id="tabUpsInsp" class="sub-tab active" onclick="switchUpsTab('inspeccion')">🔋 Inspección</button>
@@ -1118,7 +1159,9 @@
 
     <div id="customRemBanner_UPS Edificio B" class="hidden"></div>
 
+    <!-- PESTAÑA 1: INSPECCIÓN UPS -->
     <div id="upsInspView">
+      <!-- Recordatorio Diario -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">⏰ Recordatorio Control Diario</div>
@@ -1127,6 +1170,7 @@
         <div id="upsReminderGrid" class="grid-4"></div>
       </div>
 
+      <!-- Selector de Sala, Tipo de Inspección, Fecha y Hora -->
       <div class="card">
         <div class="grid-4" style="margin-bottom:14px;">
           <div>
@@ -1165,6 +1209,7 @@
       </div>
     </div>
 
+    <!-- PESTAÑA 2: REGISTROS UPS -->
     <div id="upsRegView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">📋 Registros Guardados UPS Edificio B</div></div>
@@ -1172,6 +1217,7 @@
       </div>
     </div>
 
+    <!-- PESTAÑA 3: LCD SINÓPTICO -->
     <div id="upsLcdView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">🖥️ Monitor LCD — Estado General de las 24 UPS (#01 a #24)</div></div>
@@ -1180,7 +1226,11 @@
     </div>
   </section>
 
+  <!-- =========================================================
+       MÓDULO 5: TABLERO HOSPITALARIO (CLARO / OSCURO VERDE)
+  ========================================================== -->
   <section id="mod-tableros" class="module-section">
+    <!-- Banner Principal con Acceso Directo Emergencia Sala UTPR -->
     <div class="card" style="border-left:5px solid var(--accent);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
@@ -1203,6 +1253,7 @@
     </div>
 
     <div id="thSalasView">
+      <!-- Panel de Recordatorios Semanales / Quincenales -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🚦 Semáforo de Salas y Recordatorios Programados</div>
@@ -1211,6 +1262,7 @@
         <div id="thSalasGrid" class="grid-3"></div>
       </div>
 
+      <!-- Formulario de Procedimientos TH -->
       <div class="card">
         <div class="grid-4" style="margin-bottom:14px;">
           <div>
@@ -1260,6 +1312,9 @@
 
 </main>
 
+<!-- =========================================================
+     MODAL GESTOR DE RECORDATORIOS CON CLAVE DE ACCESO (1971)
+========================================================== -->
 <div id="remManagerModal" class="modal-backdrop">
   <div class="modal-box">
     <div class="card-header">
@@ -1267,6 +1322,7 @@
       <button class="btn btn-secondary btn-sm" onclick="closeReminderManager()">Cerrar ✖</button>
     </div>
 
+    <!-- Paso 1: Ingreso de Clave -->
     <div id="remAuthBox" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:16px;">
       <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
         Ingrese la clave de acceso para agregar, modificar o anular recordatorios en cualquier ficha de los 5 módulos.
@@ -1285,12 +1341,14 @@
       </p>
     </div>
 
+    <!-- Paso 2: Panel de Administración Desbloqueado -->
     <div id="remPanelUnlocked" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <span class="badge badge-ok">🔓 Acceso Autorizado</span>
         <button class="btn btn-secondary btn-sm" onclick="lockReminderPanel()">🔒 Bloquear</button>
       </div>
 
+      <!-- Formulario Agregar / Modificar Recordatorio -->
       <div class="card" style="background:var(--bg-elevated); margin-bottom:16px;">
         <div class="card-title" style="margin-bottom:10px;" id="remFormTitle">➕ Nuevo Recordatorio</div>
         <input type="hidden" id="remEditId">
@@ -1342,6 +1400,7 @@
         </div>
       </div>
 
+      <!-- Listado de Recordatorios Configurados -->
       <div>
         <label class="field-label">Recordatorios Configurados (Agregar / Modificar / Anular)</label>
         <div id="remListContainer"></div>
@@ -1351,6 +1410,9 @@
 </div>
 
 <script>
+/* =========================================================================
+   DATOS MAESTROS, CONFIGURACIÓN GLOBAL Y CONEXIÓN GOOGLE APPS SCRIPT
+========================================================================= */
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSPiVJB1FYsLBqvMRzbEEHhDn7hX4PHv-ulJRB5XqQc63YngZY1E3VZv0wkFc9keZwyg/exec";
 const ACCESS_PIN = "1971";
 
@@ -1452,9 +1514,60 @@ function saveDB() {
   refreshAllIndicators();
 }
 
+function getOfflineQueue() {
+  try { return JSON.parse(localStorage.getItem("electricidadOfflineQueue_v1")) || []; }
+  catch (e) { return []; }
+}
+
+function saveOfflineQueue(q) {
+  localStorage.setItem("electricidadOfflineQueue_v1", JSON.stringify(q));
+  updateOfflineQueueBadge();
+}
+
+function updateOfflineQueueBadge() {
+  const q = getOfflineQueue();
+  const btn = document.getElementById("btnSyncPending");
+  const cnt = document.getElementById("pendingQueueCount");
+  if (!btn || !cnt) return;
+  cnt.textContent = q.length;
+  btn.classList.toggle("hidden", q.length === 0);
+}
+
+async function flushOfflineQueue() {
+  if (!navigator.onLine) {
+    alert("⚠️ Sin conexión a internet. Los registros siguen guardados localmente y se enviarán al recuperar señal.");
+    return;
+  }
+  const q = getOfflineQueue();
+  if (q.length === 0) return;
+  const remaining = [];
+  for (const item of q) {
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(item)
+      });
+    } catch (e) {
+      remaining.push(item);
+    }
+  }
+  saveOfflineQueue(remaining);
+  if (remaining.length === 0) {
+    alert("✅ Todos los registros pendientes fueron enviados a Google Sheets.");
+  }
+}
+
 async function sendToGoogleSheets(payload) {
   if (!APPS_SCRIPT_URL) {
     return { sent: false, reason: "URL no configurada" };
+  }
+  if (!navigator.onLine) {
+    const q = getOfflineQueue();
+    q.push(payload);
+    saveOfflineQueue(q);
+    return { sent: false, queued: true, reason: "Sin conexión — en cola local" };
   }
   try {
     await fetch(APPS_SCRIPT_URL, {
@@ -1465,11 +1578,17 @@ async function sendToGoogleSheets(payload) {
     });
     return { sent: true };
   } catch (err) {
-    console.error("Error enviando a Google Sheets:", err);
-    return { sent: false, reason: err.message || String(err) };
+    console.error("Error enviando a Google Sheets (guardando en cola):", err);
+    const q = getOfflineQueue();
+    q.push(payload);
+    saveOfflineQueue(q);
+    return { sent: false, queued: true, reason: err.message || String(err) };
   }
 }
 
+/* =========================================================================
+   LIMPIEZA AUTOMÁTICA AL ENVIAR REGISTROS
+========================================================================= */
 function resetModuleForm(scope) {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0, 5);
@@ -1609,6 +1728,9 @@ function resetModuleForm(scope) {
   }
 }
 
+/* =========================================================================
+   GESTOR DE RECORDATORIOS CON CLAVE DE ACCESO (1971)
+========================================================================= */
 let remUnlocked = false;
 let remPresetModule = null;
 
@@ -1830,6 +1952,9 @@ function renderModuleReminderBanners() {
   });
 }
 
+/* =========================================================================
+   RELOJ EN TIEMPO REAL Y NAVEGACIÓN
+========================================================================= */
 function updateClock() {
   const now = new Date();
   const str = now.toLocaleDateString('es-AR') + ' ' + now.toLocaleTimeString('es-AR');
@@ -1898,6 +2023,9 @@ function clearSelectedOperarios(prefix) {
   updateOpCounter(prefix);
 }
 
+/* =========================================================================
+   MÓDULO 1: ASCENSORES
+========================================================================= */
 let ascCurrentMode = 'simple';
 let ascLockedMode = null;
 let ascSimpleState = {};
@@ -2212,6 +2340,9 @@ function renderAscHistorial() {
   document.getElementById('ascHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
+/* =========================================================================
+   MÓDULO 2: GENERADORES
+========================================================================= */
 const GENERADORES_INFO = [
   { id: "G#1", model: "Perkins 1505 kVA" },
   { id: "G#2", model: "Perkins 1505 kVA" },
@@ -2439,6 +2570,9 @@ function renderGenHistorial() {
   document.getElementById('genHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
+/* =========================================================================
+   MÓDULO 3: TRANSFERENCIAS
+========================================================================= */
 const PLC_LEDS = [
   { name: "RUN", normal: "SÍ" },
   { name: "NS", normal: "SÍ" },
@@ -2704,6 +2838,9 @@ function renderTransHistorial() {
   document.getElementById('transHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
+/* =========================================================================
+   MÓDULO 4: UPS EDIFICIO B
+========================================================================= */
 function initUps() {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0,5);
@@ -3013,6 +3150,9 @@ function renderUpsLcd() {
   document.getElementById('upsLcdGrid').innerHTML = html;
 }
 
+/* =========================================================================
+   MÓDULO 5: TABLERO HOSPITALARIO (TH #01 a #24)
+========================================================================= */
 function initTableros() {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0,5);
@@ -3377,6 +3517,9 @@ function renderThHistorial() {
   document.getElementById('thHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
+/* =========================================================================
+   UTILIDADES DE HISTORIAL Y EXPORTACIÓN CSV
+========================================================================= */
 function buildHistoryTableHTML(list) {
   if (!list || list.length === 0) {
     return `<p style="color:var(--text-muted); padding:14px;">No hay registros guardados en este módulo todavía.</p>`;
@@ -3422,8 +3565,7 @@ function exportAllCSV() {
     `"${(r.operarios || []).join('; ')}"`
   ].join(','));
 
-  const csvContent = "﻿" + [headers.join(','), ...rows].join('
-');
+  const csvContent = "\uFEFF" + [headers.join(','), ...rows].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3448,14 +3590,51 @@ window.addEventListener('DOMContentLoaded', () => {
   initTableros();
   renderModuleReminderBanners();
 });
+</script>
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => {
-      console.warn("Service Worker no registrado:", err);
-    });
-  });
+<script>
+/* =========================================================================
+   REGISTRO DE SERVICE WORKER Y INSTALACIÓN PWA EN CELULAR
+========================================================================= */
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.classList.remove('hidden');
+});
+
+async function installPwaApp() {
+  if (!deferredInstallPrompt) {
+    alert("Para instalar: abra el menú del navegador (⋮ o Compartir) y seleccione 'Instalar aplicación' o 'Agregar a pantalla de inicio'.");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('btnInstallPwa').classList.add('hidden');
+  }
+  deferredInstallPrompt = null;
 }
+
+window.addEventListener('appinstalled', () => {
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.classList.add('hidden');
+});
+
+window.addEventListener('online', () => {
+  flushOfflineQueue();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateOfflineQueueBadge();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Service Worker PWA registrado correctamente.'))
+      .catch((err) => console.warn('Error registrando Service Worker:', err));
+  }
+});
 </script>
 </body>
 </html>
