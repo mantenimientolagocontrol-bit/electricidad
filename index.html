@@ -21,9 +21,9 @@
     --border: #2a3449;
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
-    --accent: #a855f7;
-    --accent-soft: rgba(168, 85, 247, 0.16);
-    --accent-text: #ffffff;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --accent-text: #06202e;
     --ok: #10b981;
     --warn: #f59e0b;
     --danger: #ef4444;
@@ -31,7 +31,11 @@
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
-  /* Temas por módulo */
+  body.theme-inicio {
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --accent-text: #06202e;
+  }
   body.theme-ascensores {
     --accent: #a855f7;
     --accent-soft: rgba(168, 85, 247, 0.18);
@@ -86,7 +90,6 @@
     transition: background-color 0.25s, color 0.25s;
   }
 
-  /* Header Superior */
   .top-bar {
     position: sticky;
     top: 0;
@@ -150,7 +153,6 @@
     color: var(--accent);
   }
 
-  /* Navegación de Módulos (Botones más grandes) */
   .module-nav {
     display: flex;
     gap: 8px;
@@ -162,19 +164,19 @@
 
   .nav-btn {
     flex: 1;
-    min-width: 135px;
-    padding: 15px 14px;
+    min-width: 125px;
+    padding: 13px 12px;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     color: var(--text-muted);
     border-radius: 12px;
     cursor: pointer;
     font-weight: 700;
-    font-size: 0.96rem;
+    font-size: 0.92rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
     transition: all 0.2s;
     position: relative;
   }
@@ -210,10 +212,76 @@
     .nav-btn {
       min-width: 0;
       flex-direction: column;
-      padding: 10px 4px;
-      font-size: 0.78rem;
-      gap: 4px;
+      padding: 9px 4px;
+      font-size: 0.74rem;
+      gap: 3px;
     }
+  }
+
+  /* Launcher / Primera ventana principal */
+  .launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .launcher-btn {
+    text-align: left;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 18px;
+    cursor: pointer;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 155px;
+    transition: transform 0.16s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .launcher-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+
+  .launcher-btn.l-asc { border-color: rgba(168, 85, 247, 0.55); }
+  .launcher-btn.l-asc:hover { border-color: #a855f7; background: rgba(168, 85, 247, 0.12); }
+
+  .launcher-btn.l-gen { border-color: rgba(234, 179, 8, 0.55); }
+  .launcher-btn.l-gen:hover { border-color: #eab308; background: rgba(234, 179, 8, 0.12); }
+
+  .launcher-btn.l-tra { border-color: rgba(249, 115, 22, 0.55); }
+  .launcher-btn.l-tra:hover { border-color: #f97316; background: rgba(249, 115, 22, 0.12); }
+
+  .launcher-btn.l-ups { border-color: rgba(59, 130, 246, 0.55); }
+  .launcher-btn.l-ups:hover { border-color: #3b82f6; background: rgba(59, 130, 246, 0.12); }
+
+  .launcher-btn.l-th { border-color: rgba(16, 185, 129, 0.55); }
+  .launcher-btn.l-th:hover { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+
+  .launcher-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .launcher-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .launcher-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .launcher-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
   }
 
   @keyframes pulseRed {
@@ -257,7 +325,6 @@
     background: #64748b;
   }
 
-  /* Contenedor Principal */
   .container {
     max-width: 1150px;
     margin: 0 auto;
@@ -277,7 +344,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Componentes Reutilizables */
   .card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -431,7 +497,6 @@
   .badge-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
   .badge-accent { background: var(--accent-soft); color: var(--accent); }
 
-  /* Acordeón */
   .accordion-item {
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -460,7 +525,6 @@
     display: block;
   }
 
-  /* Pill Toggles */
   .pill-group {
     display: flex;
     flex-wrap: wrap;
@@ -496,7 +560,6 @@
     border-color: var(--danger);
   }
 
-  /* Checkbox chips */
   .chip-check {
     display: inline-flex;
     align-items: center;
@@ -511,7 +574,6 @@
   }
   .chip-check input { width: auto; accent-color: var(--accent); }
 
-  /* Bloque Operarios Unificado */
   .operarios-box {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
@@ -540,7 +602,6 @@
   }
   .op-item input { width: auto; accent-color: var(--accent); }
 
-  /* Tabla Historial */
   .table-wrap {
     overflow-x: auto;
   }
@@ -586,7 +647,6 @@
     margin-bottom: 12px;
   }
 
-  /* Modal Recordatorios con Clave */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -632,7 +692,7 @@
   .hidden { display: none !important; }
 </style>
 </head>
-<body class="theme-ascensores">
+<body class="theme-inicio">
 
 <!-- HEADER PRINCIPAL -->
 <header class="top-bar">
@@ -640,10 +700,11 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Electricidad Control</h1>
-      <small id="currentModuleSubtitle">Módulo 1: Ascensores (16 Unidades)</small>
+      <small id="currentModuleSubtitle">Inicio — Seleccioná un módulo de control</small>
     </div>
   </div>
   <div class="header-right">
+    <button class="btn btn-secondary btn-sm" onclick="switchModule('inicio')" title="Volver a la pantalla principal">🏠 Inicio</button>
     <button id="btnInstallPwa" class="btn btn-ok btn-sm hidden" onclick="installPwaApp()">📲 Instalar App</button>
     <button id="btnSyncPending" class="btn btn-secondary btn-sm hidden" onclick="flushOfflineQueue()" title="Reenviar registros pendientes a Sheets">🔄 Pendientes (<span id="pendingQueueCount">0</span>)</button>
     <button class="btn btn-primary btn-sm" onclick="openReminderManager(null)">🔔 Recordatorios (Clave)</button>
@@ -652,31 +713,108 @@
   </div>
 </header>
 
-<!-- NAVEGACIÓN DE LOS 5 MÓDULOS -->
+<!-- NAVEGACIÓN DE MÓDULOS -->
 <nav class="module-nav">
-  <button class="nav-btn active" data-mod="ascensores" onclick="switchModule('ascensores')">
-    🛗 <span>1. Ascensores</span>
+  <button class="nav-btn active" data-mod="inicio" onclick="switchModule('inicio')">
+    🏠 <span>Inicio</span>
+  </button>
+  <button class="nav-btn" data-mod="ascensores" onclick="switchModule('ascensores')">
+    🛗 <span>Ascensores</span>
   </button>
   <button class="nav-btn" data-mod="generadores" onclick="switchModule('generadores')">
-    🔋 <span>2. Generadores</span> <span id="navDotGen" class="dot-alert hidden"></span>
+    🔋 <span>Generadores</span> <span id="navDotGen" class="dot-alert hidden"></span>
   </button>
   <button class="nav-btn" data-mod="transferencias" onclick="switchModule('transferencias')">
-    🔀 <span>3. Transferencias</span>
+    🔀 <span>Transferencias</span>
   </button>
   <button class="nav-btn" data-mod="ups" onclick="switchModule('ups')">
-    🔌 <span>4. UPS Edif. B</span> <span id="navDotUps" class="dot-alert hidden"></span>
+    🔌 <span>UPS</span> <span id="navDotUps" class="dot-alert hidden"></span>
   </button>
   <button class="nav-btn" data-mod="tableros" onclick="switchModule('tableros')">
-    🏥 <span>5. Tableros TH</span> <span id="navDotTh" class="dot-alert hidden"></span>
+    🏥 <span>Tableros TH</span> <span id="navDotTh" class="dot-alert hidden"></span>
   </button>
 </nav>
 
 <main class="container">
 
   <!-- =========================================================
+       VENTANA PRINCIPAL: BOTONES PRIMARIOS DE ACCESO RÁPIDO
+  ========================================================== -->
+  <section id="mod-inicio" class="module-section active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ Panel Principal de Control</div>
+        <span class="badge badge-accent">Seleccioná un sistema para abrir su ventana</span>
+      </div>
+
+      <div class="launcher-grid">
+        <button type="button" class="launcher-btn l-asc" onclick="switchModule('ascensores')">
+          <div>
+            <div class="launcher-top">
+              <span class="launcher-icon">🛗</span>
+              <span class="badge badge-accent">16 Unidades</span>
+            </div>
+            <div class="launcher-title">Ascensores</div>
+            <div class="launcher-sub">Control simple, auditoría completa e historial (#01 a #16).</div>
+          </div>
+          <div style="margin-top:14px; font-size:0.82rem; font-weight:700; color:#c084fc;">Abrir control →</div>
+        </button>
+
+        <button type="button" class="launcher-btn l-gen" onclick="switchModule('generadores')">
+          <div>
+            <div class="launcher-top">
+              <span class="launcher-icon">🔋</span>
+              <span id="homeBadgeGen" class="badge badge-accent">G#1 · G#2 · G#3</span>
+            </div>
+            <div class="launcher-title">Generadores</div>
+            <div class="launcher-sub">Control rutinario, pruebas/cortes de red e historial.</div>
+          </div>
+          <div style="margin-top:14px; font-size:0.82rem; font-weight:700; color:#facc15;">Abrir control →</div>
+        </button>
+
+        <button type="button" class="launcher-btn l-tra" onclick="switchModule('transferencias')">
+          <div>
+            <div class="launcher-top">
+              <span class="launcher-icon">🔀</span>
+              <span class="badge badge-accent">SubEstación</span>
+            </div>
+            <div class="launcher-title">Transferencias</div>
+            <div class="launcher-sub">PLC, transformadores T1/T2, transferencia B y transferencia A.</div>
+          </div>
+          <div style="margin-top:14px; font-size:0.82rem; font-weight:700; color:#fb923c;">Abrir control →</div>
+        </button>
+
+        <button type="button" class="launcher-btn l-ups" onclick="switchModule('ups')">
+          <div>
+            <div class="launcher-top">
+              <span class="launcher-icon">🔌</span>
+              <span id="homeBadgeUps" class="badge badge-accent">24 Unidades</span>
+            </div>
+            <div class="launcher-title">UPS</div>
+            <div class="launcher-sub">Salas A, B, D y E: diario, periódico, alarmas y LCD.</div>
+          </div>
+          <div style="margin-top:14px; font-size:0.82rem; font-weight:700; color:#60a5fa;">Abrir control →</div>
+        </button>
+
+        <button type="button" class="launcher-btn l-th" onclick="switchModule('tableros')">
+          <div>
+            <div class="launcher-top">
+              <span class="launcher-icon">🏥</span>
+              <span id="homeBadgeTh" class="badge badge-accent">TH #01–#24</span>
+            </div>
+            <div class="launcher-title">Tableros TH</div>
+            <div class="launcher-sub">Salas hospitalarias, check list, aislación y emergencias.</div>
+          </div>
+          <div style="margin-top:14px; font-size:0.82rem; font-weight:700; color:#34d399;">Abrir control →</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        MÓDULO 1: ASCENSORES (OSCURA / LILA)
   ========================================================== -->
-  <section id="mod-ascensores" class="module-section active">
+  <section id="mod-ascensores" class="module-section">
     <div class="card">
       <div class="card-header">
         <div class="card-title">🛗 Control de Ascensores (#01 a #16)</div>
@@ -694,13 +832,11 @@
         <button id="btnAscHistorial" class="sub-tab" onclick="setAscMode('historial')">📋 Historial</button>
       </div>
 
-      <!-- Barra de bloqueo activo -->
       <div id="ascActiveBanner" class="alert-banner hidden">
         <span>🔒 <strong>Inspección en curso:</strong> El modo contrario está bloqueado hasta enviar o cancelar la ronda.</span>
         <button class="btn btn-danger btn-sm" onclick="cancelAscRonda()">✖ Cancelar Ronda</button>
       </div>
 
-      <!-- MODO 1A: CONTROL SIMPLE -->
       <div id="ascSimpleView">
         <div class="grid-2" style="margin-bottom:14px; background:var(--bg-elevated); padding:12px; border-radius:10px; border:1px solid var(--border);">
           <div>
@@ -726,7 +862,6 @@
         </div>
       </div>
 
-      <!-- MODO 1B: CONTROL COMPLETO -->
       <div id="ascCompletoView" class="hidden">
         <div class="grid-2" style="margin-bottom:14px;">
           <div>
@@ -754,7 +889,6 @@
         </div>
       </div>
 
-      <!-- HISTORIAL ASCENSORES -->
       <div id="ascHistorialView" class="hidden">
         <div class="table-wrap" id="ascHistTable"></div>
       </div>
@@ -774,7 +908,6 @@
     <div id="customRemBanner_Generadores" class="hidden"></div>
 
     <div id="genNuevoView">
-      <!-- Recordatorio Diario Control Rutinario -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">⏰ Recordatorio Diario — Control Rutinario</div>
@@ -783,10 +916,8 @@
         <div id="genReminderGrid" class="grid-3"></div>
       </div>
 
-      <!-- 3 Tarjetas Grandes Individuales de Equipos (Selector activo) -->
       <div class="grid-3" id="genCardsGrid"></div>
 
-      <!-- Formulario de Carga -->
       <div class="card" style="margin-top:14px;">
         <div class="card-header">
           <div class="card-title">⚙️ Carga de Parámetros — <span id="genSelectedTitle">G#1 (Perkins 1505 kVA)</span></div>
@@ -799,7 +930,6 @@
           </select>
         </div>
 
-        <!-- FLUJO PUNTO 2: CONTROL RUTINARIO -->
         <div id="genFlowRutinario">
           <div class="grid-3">
             <div><label class="field-label">Fecha</label><input type="date" id="genRutFecha"></div>
@@ -822,7 +952,6 @@
           </div>
         </div>
 
-        <!-- FLUJO PUNTO 1: PRUEBA PROGRAMADA / CORTE DE RED -->
         <div id="genFlowPrueba" class="hidden">
           <h4 style="color:var(--accent); margin-bottom:8px; font-size:0.9rem;">Datos Generales</h4>
           <div class="grid-4" style="margin-bottom:14px;">
@@ -887,14 +1016,12 @@
     <div id="customRemBanner_Transferencias" class="hidden"></div>
 
     <div id="transOperView">
-      <!-- Acordeón: SubEstación - Transferencia B (3 Pasos) -->
       <div class="accordion-item open" id="accTransB">
         <div class="accordion-header" onclick="toggleAccordion('accTransB')">
           <span>🏭 SubEstación - Transferencia B (3 Pasos)</span>
           <span>▼</span>
         </div>
         <div class="accordion-body">
-          <!-- Paso 1: PLC Allen-Bradley -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 1: PLC Allen-Bradley (CompactLogix L36ERM)</div>
             <div class="grid-4" id="plcLedsGrid"></div>
@@ -909,7 +1036,6 @@
             </div>
           </div>
 
-          <!-- Paso 2: Transformadores T1 y T2 -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 2: Transformadores T1 y T2</div>
             <div class="grid-2">
@@ -965,7 +1091,6 @@
             </div>
           </div>
 
-          <!-- Paso 3: Transferencia B -->
           <div class="card" style="background:var(--bg-elevated);">
             <div class="card-title" style="margin-bottom:10px;">Paso 3: Control de Alimentación y Lecturas Transferencia B</div>
             <div class="grid-3" style="margin-bottom:14px;">
@@ -1014,7 +1139,6 @@
             </div>
 
             <div class="grid-2">
-              <!-- Interruptor 1 -->
               <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
                 <label class="field-label">Interruptor 1 (Fuente)</label>
                 <select id="tbInt1Source" onchange="updateTbCurrentFields()">
@@ -1030,7 +1154,6 @@
                 </div>
               </div>
 
-              <!-- Interruptor 2 -->
               <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
                 <label class="field-label">Interruptor 2 (Fuente)</label>
                 <select id="tbInt2Source" onchange="updateTbCurrentFields()">
@@ -1067,7 +1190,6 @@
         </div>
       </div>
 
-      <!-- Acordeón: Transferencia A -->
       <div class="accordion-item" id="accTransA">
         <div class="accordion-header" onclick="toggleAccordion('accTransA')">
           <span>⚡ Transferencia A</span>
@@ -1137,7 +1259,6 @@
       </div>
     </div>
 
-    <!-- Pestaña Historial Transferencias -->
     <div id="transHistView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">📜 Historial de Transferencias y SubEstación</div></div>
@@ -1159,9 +1280,7 @@
 
     <div id="customRemBanner_UPS Edificio B" class="hidden"></div>
 
-    <!-- PESTAÑA 1: INSPECCIÓN UPS -->
     <div id="upsInspView">
-      <!-- Recordatorio Diario -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">⏰ Recordatorio Control Diario</div>
@@ -1170,7 +1289,6 @@
         <div id="upsReminderGrid" class="grid-4"></div>
       </div>
 
-      <!-- Selector de Sala, Tipo de Inspección, Fecha y Hora -->
       <div class="card">
         <div class="grid-4" style="margin-bottom:14px;">
           <div>
@@ -1209,7 +1327,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 2: REGISTROS UPS -->
     <div id="upsRegView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">📋 Registros Guardados UPS Edificio B</div></div>
@@ -1217,7 +1334,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: LCD SINÓPTICO -->
     <div id="upsLcdView" class="hidden">
       <div class="card">
         <div class="card-header"><div class="card-title">🖥️ Monitor LCD — Estado General de las 24 UPS (#01 a #24)</div></div>
@@ -1230,7 +1346,6 @@
        MÓDULO 5: TABLERO HOSPITALARIO (CLARO / OSCURO VERDE)
   ========================================================== -->
   <section id="mod-tableros" class="module-section">
-    <!-- Banner Principal con Acceso Directo Emergencia Sala UTPR -->
     <div class="card" style="border-left:5px solid var(--accent);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
@@ -1253,7 +1368,6 @@
     </div>
 
     <div id="thSalasView">
-      <!-- Panel de Recordatorios Semanales / Quincenales -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🚦 Semáforo de Salas y Recordatorios Programados</div>
@@ -1262,7 +1376,6 @@
         <div id="thSalasGrid" class="grid-3"></div>
       </div>
 
-      <!-- Formulario de Procedimientos TH -->
       <div class="card">
         <div class="grid-4" style="margin-bottom:14px;">
           <div>
@@ -1322,7 +1435,6 @@
       <button class="btn btn-secondary btn-sm" onclick="closeReminderManager()">Cerrar ✖</button>
     </div>
 
-    <!-- Paso 1: Ingreso de Clave -->
     <div id="remAuthBox" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:16px;">
       <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
         Ingrese la clave de acceso para agregar, modificar o anular recordatorios en cualquier ficha de los 5 módulos.
@@ -1341,14 +1453,12 @@
       </p>
     </div>
 
-    <!-- Paso 2: Panel de Administración Desbloqueado -->
     <div id="remPanelUnlocked" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <span class="badge badge-ok">🔓 Acceso Autorizado</span>
         <button class="btn btn-secondary btn-sm" onclick="lockReminderPanel()">🔒 Bloquear</button>
       </div>
 
-      <!-- Formulario Agregar / Modificar Recordatorio -->
       <div class="card" style="background:var(--bg-elevated); margin-bottom:16px;">
         <div class="card-title" style="margin-bottom:10px;" id="remFormTitle">➕ Nuevo Recordatorio</div>
         <input type="hidden" id="remEditId">
@@ -1400,7 +1510,6 @@
         </div>
       </div>
 
-      <!-- Listado de Recordatorios Configurados -->
       <div>
         <label class="field-label">Recordatorios Configurados (Agregar / Modificar / Anular)</label>
         <div id="remListContainer"></div>
@@ -1410,9 +1519,6 @@
 </div>
 
 <script>
-/* =========================================================================
-   DATOS MAESTROS, CONFIGURACIÓN GLOBAL Y CONEXIÓN GOOGLE APPS SCRIPT
-========================================================================= */
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSPiVJB1FYsLBqvMRzbEEHhDn7hX4PHv-ulJRB5XqQc63YngZY1E3VZv0wkFc9keZwyg/exec";
 const ACCESS_PIN = "1971";
 
@@ -1586,9 +1692,6 @@ async function sendToGoogleSheets(payload) {
   }
 }
 
-/* =========================================================================
-   LIMPIEZA AUTOMÁTICA AL ENVIAR REGISTROS
-========================================================================= */
 function resetModuleForm(scope) {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0, 5);
@@ -1728,9 +1831,6 @@ function resetModuleForm(scope) {
   }
 }
 
-/* =========================================================================
-   GESTOR DE RECORDATORIOS CON CLAVE DE ACCESO (1971)
-========================================================================= */
 let remUnlocked = false;
 let remPresetModule = null;
 
@@ -1952,9 +2052,6 @@ function renderModuleReminderBanners() {
   });
 }
 
-/* =========================================================================
-   RELOJ EN TIEMPO REAL Y NAVEGACIÓN
-========================================================================= */
 function updateClock() {
   const now = new Date();
   const str = now.toLocaleDateString('es-AR') + ' ' + now.toLocaleTimeString('es-AR');
@@ -1968,7 +2065,8 @@ function switchModule(mod) {
   document.getElementById('mod-' + mod).classList.add('active');
 
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.querySelector(`.nav-btn[data-mod="${mod}"]`).classList.add('active');
+  const navBtn = document.querySelector(`.nav-btn[data-mod="${mod}"]`);
+  if (navBtn) navBtn.classList.add('active');
 
   document.body.className = 'theme-' + mod;
   if (mod === 'tableros' && appDB.thLightMode) {
@@ -1976,13 +2074,15 @@ function switchModule(mod) {
   }
 
   const titles = {
+    inicio: "Inicio — Seleccioná un módulo de control",
     ascensores: "Módulo 1: Ascensores (16 Unidades)",
     generadores: "Módulo 2: Generadores (G#1, G#2, G#3)",
     transferencias: "Módulo 3: Transferencias y SubEstación",
     ups: "Módulo 4: UPS Edificio B (24 Unidades)",
     tableros: "Módulo 5: Tableros Hospitalarios (TH #01–#24)"
   };
-  document.getElementById('currentModuleSubtitle').textContent = titles[mod];
+  document.getElementById('currentModuleSubtitle').textContent = titles[mod] || titles.inicio;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderOperariosWidget(containerId, prefix) {
@@ -2023,9 +2123,6 @@ function clearSelectedOperarios(prefix) {
   updateOpCounter(prefix);
 }
 
-/* =========================================================================
-   MÓDULO 1: ASCENSORES
-========================================================================= */
 let ascCurrentMode = 'simple';
 let ascLockedMode = null;
 let ascSimpleState = {};
@@ -2340,9 +2437,6 @@ function renderAscHistorial() {
   document.getElementById('ascHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
-/* =========================================================================
-   MÓDULO 2: GENERADORES
-========================================================================= */
 const GENERADORES_INFO = [
   { id: "G#1", model: "Perkins 1505 kVA" },
   { id: "G#2", model: "Perkins 1505 kVA" },
@@ -2434,7 +2528,13 @@ function renderGenReminderAndCards() {
   }).join('');
 
   const customActiveGen = (appDB.customReminders || []).some(r => r.modulo === "Generadores" && r.activo);
-  document.getElementById('navDotGen').classList.toggle('hidden', !(anyPending || customActiveGen));
+  const showAlert = anyPending || customActiveGen;
+  document.getElementById('navDotGen').classList.toggle('hidden', !showAlert);
+  const homeBadgeGen = document.getElementById('homeBadgeGen');
+  if (homeBadgeGen) {
+    homeBadgeGen.textContent = showAlert ? "Pendiente" : "G#1 · G#2 · G#3";
+    homeBadgeGen.className = "badge " + (showAlert ? "badge-danger" : "badge-accent");
+  }
 
   const genObj = GENERADORES_INFO.find(g => g.id === selectedGeneratorId);
   document.getElementById('genSelectedTitle').textContent = `${genObj.id} (${genObj.model})`;
@@ -2570,9 +2670,6 @@ function renderGenHistorial() {
   document.getElementById('genHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
-/* =========================================================================
-   MÓDULO 3: TRANSFERENCIAS
-========================================================================= */
 const PLC_LEDS = [
   { name: "RUN", normal: "SÍ" },
   { name: "NS", normal: "SÍ" },
@@ -2838,9 +2935,6 @@ function renderTransHistorial() {
   document.getElementById('transHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
-/* =========================================================================
-   MÓDULO 4: UPS EDIFICIO B
-========================================================================= */
 function initUps() {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0,5);
@@ -2923,7 +3017,13 @@ function renderUpsReminders() {
   }).join('');
 
   const customActiveUps = (appDB.customReminders || []).some(r => r.modulo === "UPS Edificio B" && r.activo);
-  document.getElementById('navDotUps').classList.toggle('hidden', !(anyPending || customActiveUps));
+  const showAlert = anyPending || customActiveUps;
+  document.getElementById('navDotUps').classList.toggle('hidden', !showAlert);
+  const homeBadgeUps = document.getElementById('homeBadgeUps');
+  if (homeBadgeUps) {
+    homeBadgeUps.textContent = showAlert ? "Pendiente" : "24 Unidades";
+    homeBadgeUps.className = "badge " + (showAlert ? "badge-danger" : "badge-accent");
+  }
 }
 
 function selectUpsSalaCard(k) {
@@ -3150,9 +3250,6 @@ function renderUpsLcd() {
   document.getElementById('upsLcdGrid').innerHTML = html;
 }
 
-/* =========================================================================
-   MÓDULO 5: TABLERO HOSPITALARIO (TH #01 a #24)
-========================================================================= */
 function initTableros() {
   const today = new Date().toISOString().split('T')[0];
   const nowTime = new Date().toTimeString().slice(0,5);
@@ -3235,7 +3332,13 @@ function renderThSalasCards() {
   }).join('');
 
   const customActiveTh = (appDB.customReminders || []).some(r => r.modulo === "Tableros TH" && r.activo);
-  document.getElementById('navDotTh').classList.toggle('hidden', !(anyRed || customActiveTh));
+  const showAlert = anyRed || customActiveTh;
+  document.getElementById('navDotTh').classList.toggle('hidden', !showAlert);
+  const homeBadgeTh = document.getElementById('homeBadgeTh');
+  if (homeBadgeTh) {
+    homeBadgeTh.textContent = showAlert ? "Pendiente" : "TH #01–#24";
+    homeBadgeTh.className = "badge " + (showAlert ? "badge-danger" : "badge-accent");
+  }
 }
 
 function selectThSalaCard(k) {
@@ -3517,9 +3620,6 @@ function renderThHistorial() {
   document.getElementById('thHistTable').innerHTML = buildHistoryTableHTML(list);
 }
 
-/* =========================================================================
-   UTILIDADES DE HISTORIAL Y EXPORTACIÓN CSV
-========================================================================= */
 function buildHistoryTableHTML(list) {
   if (!list || list.length === 0) {
     return `<p style="color:var(--text-muted); padding:14px;">No hay registros guardados en este módulo todavía.</p>`;
@@ -3593,9 +3693,6 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <script>
-/* =========================================================================
-   REGISTRO DE SERVICE WORKER Y INSTALACIÓN PWA EN CELULAR
-========================================================================= */
 let deferredInstallPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
